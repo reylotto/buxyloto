@@ -36,22 +36,6 @@ function copyAndObfuscate(src, dest) {
     const obfuscated = JavaScriptObfuscator.obfuscate(code, obfuscatorOptions).getObfuscatedCode();
     fs.writeFileSync(dest, obfuscated, 'utf8');
     console.log(`JS Protegido: ${path.relative(__dirname, dest)}`);
-  } else if (src.endsWith('.html')) {
-    let html = fs.readFileSync(src, 'utf8');
-    // Ofuscar bloques <script> internos conservando type="module" si existe
-    html = html.replace(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi, (match, scriptContent) => {
-      if (!scriptContent.trim()) return match;
-      try {
-        const obf = JavaScriptObfuscator.obfuscate(scriptContent, obfuscatorOptions).getObfuscatedCode();
-        const typeMatch = match.match(/\btype\s*=\s*["']([^"']+)["']/i);
-        const typeAttr = typeMatch ? ` type="${typeMatch[1]}"` : '';
-        return `<script${typeAttr}>${obf}</script>`;
-      } catch {
-        return match;
-      }
-    });
-    fs.writeFileSync(dest, html, 'utf8');
-    console.log(`HTML Protegido: ${path.relative(__dirname, dest)}`);
   } else {
     fs.copyFileSync(src, dest);
   }
@@ -61,4 +45,4 @@ for (const item of itemsToCopy) {
   copyAndObfuscate(path.join(__dirname, item), path.join(distDir, item));
 }
 
-console.log('¡Compilación y ofuscación total completadas!');
+console.log('¡Compilación y ofuscación completadas!');

@@ -9,8 +9,8 @@ if (fs.existsSync(distDir)) {
 }
 fs.mkdirSync(distDir);
 
-// Carpetas y archivos públicos a copiar (NO toca 'api' ni 'backup_viejo')
-const itemsToCopy = ['index.html', 'landing.html', 'css', 'js', 'download'];
+// Carpetas y archivos públicos a copiar (ya incluye app_js)
+const itemsToCopy = ['index.html', 'landing.html', 'css', 'js', 'app_js', 'download'];
 
 function copyAndObfuscate(src, dest) {
   if (!fs.existsSync(src)) return;

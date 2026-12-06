@@ -9,8 +9,18 @@ if (fs.existsSync(distDir)) {
 }
 fs.mkdirSync(distDir);
 
-// Carpetas y archivos públicos a copiar (ya incluye app_js)
 const itemsToCopy = ['index.html', 'landing.html', 'css', 'js', 'app_js', 'download'];
+
+const obfuscatorOptions = {
+  compact: true,
+  controlFlowFlattening: true,
+  controlFlowFlatteningThreshold: 0.4,
+  disableConsoleOutput: true,
+  identifierNamesGenerator: 'hexadecimal',
+  stringArray: true,
+  stringArrayEncoding: ['base64'],
+  stringArrayThreshold: 0.75
+};
 
 function copyAndObfuscate(src, dest) {
   if (!fs.existsSync(src)) return;
@@ -23,19 +33,23 @@ function copyAndObfuscate(src, dest) {
     }
   } else if (src.endsWith('.js')) {
     const code = fs.readFileSync(src, 'utf8');
-    const obfuscated = JavaScriptObfuscator.obfuscate(code, {
-      compact: true,
-      controlFlowFlattening: true,
-      controlFlowFlatteningThreshold: 0.4,
-      disableConsoleOutput: true,
-      identifierNamesGenerator: 'hexadecimal',
-      stringArray: true,
-      stringArrayEncoding: ['base64'],
-      stringArrayThreshold: 0.75
-    }).getObfuscatedCode();
-
+    const obfuscated = JavaScriptObfuscator.obfuscate(code, obfuscatorOptions).getObfuscatedCode();
     fs.writeFileSync(dest, obfuscated, 'utf8');
-    console.log(`Protegido: ${path.relative(__dirname, dest)}`);
+    console.log(`JS Protegido: ${path.relative(__dirname, dest)}`);
+  } else if (src.endsWith('.html')) {
+    let html = fs.readFileSync(src, 'utf8');
+    // Ofuscar bloques <script> internos que no tengan atributo src=
+    html = html.replace(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi, (match, scriptContent) => {
+      if (!scriptContent.trim()) return match;
+      try {
+        const obf = JavaScriptObfuscator.obfuscate(scriptContent, obfuscatorOptions).getObfuscatedCode();
+        return `<script>${obf}</script>`;
+      } catch {
+        return match;
+      }
+    });
+    fs.writeFileSync(dest, html, 'utf8');
+    console.log(`HTML Protegido: ${path.relative(__dirname, dest)}`);
   } else {
     fs.copyFileSync(src, dest);
   }
@@ -45,4 +59,4 @@ for (const item of itemsToCopy) {
   copyAndObfuscate(path.join(__dirname, item), path.join(distDir, item));
 }
 
-console.log('¡Compilación y ofuscación de BuxyLoto completadas!');
+console.log('¡Compilación y ofuscación total completadas!');

@@ -13,10 +13,10 @@ const itemsToCopy = ['index.html', 'landing.html', 'css', 'js', 'app_js', 'downl
 
 const obfuscatorOptions = {
   compact: true,
-  controlFlowFlattening: true,
-  controlFlowFlatteningThreshold: 0.4,
+  controlFlowFlattening: false,
   disableConsoleOutput: true,
   identifierNamesGenerator: 'hexadecimal',
+  renameGlobals: false,
   stringArray: true,
   stringArrayEncoding: ['base64'],
   stringArrayThreshold: 0.75

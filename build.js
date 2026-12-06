@@ -38,12 +38,14 @@ function copyAndObfuscate(src, dest) {
     console.log(`JS Protegido: ${path.relative(__dirname, dest)}`);
   } else if (src.endsWith('.html')) {
     let html = fs.readFileSync(src, 'utf8');
-    // Ofuscar bloques <script> internos que no tengan atributo src=
+    // Ofuscar bloques <script> internos conservando type="module" si existe
     html = html.replace(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi, (match, scriptContent) => {
       if (!scriptContent.trim()) return match;
       try {
         const obf = JavaScriptObfuscator.obfuscate(scriptContent, obfuscatorOptions).getObfuscatedCode();
-        return `<script>${obf}</script>`;
+        const typeMatch = match.match(/\btype\s*=\s*["']([^"']+)["']/i);
+        const typeAttr = typeMatch ? ` type="${typeMatch[1]}"` : '';
+        return `<script${typeAttr}>${obf}</script>`;
       } catch {
         return match;
       }

@@ -1,7 +1,7 @@
 // ==========================================================
 // MÓDULO DE GESTIÓN Y EXPORTACIÓN DE TICKETS (ticketManager.js)
 // Replicación exacta de Ticket POS Térmico (58mm / 80mm)
-// Soporte Completo para Múltiples Sorteos en un Mismo Ticket
+// Soporte Completo para Múltiples Sorteos y Respaldo JSON
 // ==========================================================
 
 function cargarLibreria(url, globalVar) {
@@ -62,6 +62,26 @@ async function generarQRDataURL(texto) {
     });
 }
 
+function normalizarListaJugadas(ticketData, jugadasDB = []) {
+    if (Array.isArray(jugadasDB) && jugadasDB.length > 0) {
+        return jugadasDB;
+    }
+
+    let raw = (Array.isArray(ticketData.detalles) && ticketData.detalles.length > 0)
+        ? ticketData.detalles
+        : (ticketData.jugadas || ticketData.detalles || ticketData.items || []);
+
+    if (typeof raw === 'string') {
+        try {
+            raw = JSON.parse(raw);
+        } catch (e) {
+            raw = [];
+        }
+    }
+
+    return Array.isArray(raw) ? raw : [];
+}
+
 /**
  * Renderiza la plantilla HTML emulando exactamente la estructura de Rey Lotto / BuxyLoto
  */
@@ -118,16 +138,6 @@ export async function renderizarPlantillaTicket(ticketData) {
         console.warn("Aviso: Cargando ticket por defecto", e); 
     }
 
-    let logoSrc = 'img/logo.png'; // Tu logo original por defecto
-
-    if (configIcono && (
-        configIcono.includes('/storage/v1/object/public/') || 
-        configIcono.startsWith('data:image') || 
-        /\.(png|jpg|jpeg|webp|svg)(\?.*)?$/i.test(configIcono)
-    )) {
-        logoSrc = configIcono;
-    }
-
     const configPieHTML = configPieRaw.split('\n').map(line => `<div>${line}</div>`).join('');
 
     // Datos principales
@@ -139,14 +149,14 @@ export async function renderizarPlantillaTicket(ticketData) {
     const fechaStr = ticketData.fecha || ahora.toLocaleDateString('es-ES');
     const horaStr = ticketData.hora || ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
 
-    // Agrupar jugadas por sorteo
+    // Agrupar jugadas por sorteo (con soporte para JSON string y múltiples campos)
     const jugadasPorSorteo = {};
     let conteoTotalJugadas = 0;
-    const listaJugadas = ticketData.detalles || ticketData.jugadas || ticketData.items || [];
+    const listaJugadas = normalizarListaJugadas(ticketData, []);
 
     listaJugadas.forEach(j => {
         conteoTotalJugadas++;
-        let nombreSorteo = j.sorteo_nombre || j.sorteo || j.nombre_sorteo || ticketData.sorteo_nombre || 'SORTEO';
+        let nombreSorteo = j.sorteo_nombre || j.sorteo || j.nombre_sorteo || j.loteria || ticketData.sorteo_nombre || 'SORTEO';
         nombreSorteo = String(nombreSorteo).replace(/[\[\]{}"]/g, '').trim().toUpperCase();
 
         if (!jugadasPorSorteo[nombreSorteo]) {
@@ -176,11 +186,11 @@ export async function renderizarPlantillaTicket(ticketData) {
             const j1 = listaJugadasSorteo[i];
             const j2 = listaJugadasSorteo[i + 1];
 
-            const num1 = j1.numero || j1.jugada || '';
-            const mnt1 = parseFloat(j1.monto || j1.valor || 0).toFixed(2);
+            const num1 = j1.numero || j1.num1 || j1.num || j1.jugada || '';
+            const mnt1 = parseFloat(j1.monto || j1.valor || j1.amount || 0).toFixed(2);
 
-            const num2 = j2 ? (j2.numero || j2.jugada || '') : '';
-            const mnt2 = j2 ? parseFloat(j2.monto || j2.valor || 0).toFixed(2) : '';
+            const num2 = j2 ? (j2.numero || j2.num1 || j2.num || j2.jugada || '') : '';
+            const mnt2 = j2 ? parseFloat(j2.monto || j2.valor || j2.amount || 0).toFixed(2) : '';
 
             bloquesSorteosHTML += `
                 <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; line-height: 1.2;">
@@ -529,17 +539,12 @@ export async function anularTicketCancelado(identificadorTicket) {
 window.anularTicketCancelado = anularTicketCancelado;
 
 // ==========================================================
-// MOTOR DE REIMPRESIÓN DIAGNOSTICADO Y ASEGURADO
+// MOTOR DE REIMPRESIÓN ASEGURADO (SIN ALERTS Y CON RESPALDO JSON)
 // ==========================================================
 window.reimprimirTicketUnificado = async function(ticketId) {
-    alert("🔍 Clic detectado en ticket ID: " + ticketId);
-
     try {
         const supabase = window.supabaseClient || window.supabase;
-        if (!supabase) {
-            alert("❌ Error: Cliente de Supabase no disponible en la ventana.");
-            return;
-        }
+        if (!supabase) return;
 
         const { data: ticket, error: errTicket } = await supabase
             .from('tickets')
@@ -547,42 +552,29 @@ window.reimprimirTicketUnificado = async function(ticketId) {
             .eq('id', ticketId)
             .single();
 
-        if (errTicket) {
-            alert("❌ Error de BD al buscar ticket: " + errTicket.message);
-            throw errTicket;
-        }
-        if (!ticket) {
-            alert("⚠️ Ticket no encontrado en la base de datos.");
-            return;
-        }
+        if (errTicket || !ticket) return;
 
-        const { data: jugadas, error: errJugadas } = await supabase
+        const { data: jugadasDB } = await supabase
             .from('jugadas')
             .select('*')
             .eq('ticket_id', ticketId);
 
-        if (errJugadas) {
-            alert("❌ Error al buscar jugadas: " + errJugadas.message);
-        }
+        const jugadasFinales = normalizarListaJugadas(ticket, jugadasDB || []);
 
         const ticketData = {
             ...ticket,
             codigo_ticket: ticket.codigo_ticket || ticket.folio || ticket.codigo || 'BX-000000',
             monto_total: parseFloat(ticket.monto_total || ticket.total || ticket.monto || 0).toFixed(2),
             banca_nombre: ticket.bancas?.nombre || ticket.banca_nombre || ticket.vendedor_nombre || 'Banca',
-            detalles: jugadas || [],
-            jugadas: jugadas || []
+            detalles: jugadasFinales,
+            jugadas: jugadasFinales
         };
 
         if (typeof window.mostrarOpcionesExportacionTicket === 'function') {
             window.mostrarOpcionesExportacionTicket(ticketData);
-        } else {
-            alert("⚠️ Error: 'mostrarOpcionesExportacionTicket' no está cargada en window.");
         }
-
     } catch (err) {
         console.error("Error crítico al reimprimir:", err);
-        alert("❌ Excepción capturada: " + (err.message || JSON.stringify(err)));
     }
 };
 

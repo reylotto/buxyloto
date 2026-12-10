@@ -1,7 +1,24 @@
 // ==========================================================
 // MÓDULO EXCLUSIVO DE HISTORIAL Y ANULACIÓN DE TICKETS
-// VERSIÓN BLINDADA (Botones Separados y Búsqueda Segura)
+// VERSIÓN BLINDADA (Botones Separados, Búsqueda Segura y Respaldo JSON)
 // ==========================================================
+
+function extraerJugadasSegurasTicket(ticket, jugadasDB = []) {
+    if (Array.isArray(jugadasDB) && jugadasDB.length > 0) {
+        return jugadasDB;
+    }
+
+    let raw = ticket.detalles || ticket.jugadas || ticket.items || [];
+    if (typeof raw === 'string') {
+        try {
+            raw = JSON.parse(raw);
+        } catch (e) {
+            raw = [];
+        }
+    }
+
+    return Array.isArray(raw) ? raw : [];
+}
 
 export async function cargarHistorialTicketsCentral() {
     const tbody = document.getElementById('tabla-historial-tickets') || 
@@ -25,7 +42,8 @@ export async function cargarHistorialTicketsCentral() {
         let query = supabase.from('tickets').select('*, sorteos(nombre)')
             .gte('created_at', `${fechaHoyStr}T00:00:00.000Z`)
             .lte('created_at', `${fechaHoyStr}T23:59:59.999Z`);
-            // 🔥 FILTRO MAESTRO DE INQUILINOS ESTRICTO (MULTI-TENANT - HISTORIAL)
+
+        // 🔥 FILTRO MAESTRO DE INQUILINOS ESTRICTO (MULTI-TENANT - HISTORIAL)
         const inquilinoId = localStorage.getItem('inquilino_id');
         if (inquilinoId && inquilinoId !== 'null' && inquilinoId !== 'undefined' && String(inquilinoId).trim() !== '') {
             query = query.eq('inquilino_id', inquilinoId);
@@ -61,7 +79,8 @@ export async function cargarHistorialTicketsCentral() {
 
             const codigoRef = t.codigo || t.codigo_ticket || t.folio || t.id;
             const fecha = t.created_at ? new Date(t.created_at).toLocaleString() : '--';
-            const cantJugadas = t.detalles?.length || t.jugadas?.length ? `${t.detalles?.length || t.jugadas?.length} ap.` : (t.sorteos?.nombre || 'Varias');
+            const listaJugadas = extraerJugadasSegurasTicket(t, []);
+            const cantJugadas = listaJugadas.length > 0 ? `${listaJugadas.length} ap.` : (t.sorteos?.nombre || 'Varias');
             const bancaNom = t.banca_nombre || t.vendedor_nombre || 'Banca';
             const montoVenta = Number(t.total || t.monto_total || t.monto || 0).toFixed(2);
             const montoPremio = Number(t.premio || t.monto_premio || 0).toFixed(2);
@@ -83,42 +102,32 @@ export async function cargarHistorialTicketsCentral() {
 
             const esAnulable = (estatus === 'pendiente');
 
-            // 🎯 BOTONES DEFINITIVOS CON FUNCIONES INDEPENDIENTES
-            // 🎯 BOTONES DEFINITIVOS CON FUNCIONES INDEPENDIENTES
-            // 🎯 BOTONES CORREGIDOS: Ojito (Detalles), Impresora (Opciones), Ban (Cancelar)
-        // BOTONES CORREGIDOS: Ojito (Detalles), Impresora (Opciones), Ban (Cancelar)
-        tr.innerHTML = `
-            <td class="p-3 font-mono font-bold text-cyan-400">${codigoRef}</td>
-            <td class="p-3 text-slate-300 text-[11px]">${fecha}</td>
-            <td class="p-3 text-slate-300">${bancaNom}</td>
-            <td class="p-3 text-slate-300">${cantJugadas}</td>
-            <td class="p-3 font-mono font-bold text-emerald-400">$${montoVenta}</td>
-            <td class="p-3 font-mono font-bold text-white">$${montoPremio}</td>
-            <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeClass}">${estatusText}</span></td>
-            <td class="p-3 flex justify-center items-center space-x-2">
-                
-                <!-- BOTÓN 1: OJITO (Llama directo al folio del ticket) -->
-                <button onclick="window.verDesgloseDirecto('${t.id}')" title="Ver Desglose de Jugadas" 
-                        class="bg-cyan-600/20 hover:bg-cyan-600 text-cyan-400 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center transition-colors">
-                    <i class="fa-solid fa-eye"></i>
-                </button>
-                
-                <!-- BOTÓN 2: IMPRESORA (Abre tu modal de Imprimir/WhatsApp/Descargar) -->
-                <button onclick="window.buxyAccionTicket('${t.id}', 'ver')" title="Opciones de Emisión" 
-                        class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center transition-colors">
-                    <i class="fa-solid fa-print"></i>
-                </button>
-                
-                <!-- BOTÓN 3: CANCELAR (Anular Ticket) -->
-                ${esAnulable ? `
-                <button onclick="window.cancelarTicketDefinitivo('${codigoRef}')" title="Anular Ticket" 
-                        class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center transition-colors">
-                    <i class="fa-solid fa-ban"></i>
-                </button>` : '<span class="text-slate-500 bg-slate-800 w-8 h-8 rounded-lg flex items-center justify-center" title="No Anulable"><i class="fa-solid fa-lock"></i></span>'}
-            </td>
-        `;
-        tbody.appendChild(tr);
-    });
+            tr.innerHTML = `
+                <td class="p-3 font-mono font-bold text-cyan-400">${codigoRef}</td>
+                <td class="p-3 text-slate-300 text-[11px]">${fecha}</td>
+                <td class="p-3 text-slate-300">${bancaNom}</td>
+                <td class="p-3 text-slate-300">${cantJugadas}</td>
+                <td class="p-3 font-mono font-bold text-emerald-400">$${montoVenta}</td>
+                <td class="p-3 font-mono font-bold text-white">$${montoPremio}</td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeClass}">${estatusText}</span></td>
+                <td class="p-3 flex justify-center items-center space-x-2">
+                    <button onclick="window.verDesgloseDirecto('${t.id}')" title="Ver Desglose de Jugadas" 
+                            class="bg-cyan-600/20 hover:bg-cyan-600 text-cyan-400 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                    <button onclick="window.buxyAccionTicket('${t.id}', 'ver')" title="Opciones de Emisión" 
+                            class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-print"></i>
+                    </button>
+                    ${esAnulable ? `
+                    <button onclick="window.cancelarTicketDefinitivo('${codigoRef}')" title="Anular Ticket" 
+                            class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-ban"></i>
+                    </button>` : '<span class="text-slate-500 bg-slate-800 w-8 h-8 rounded-lg flex items-center justify-center" title="No Anulable"><i class="fa-solid fa-lock"></i></span>'}
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
 
     } catch (err) {
         console.error("❌ Error al cargar historial:", err);
@@ -126,87 +135,86 @@ export async function cargarHistorialTicketsCentral() {
 }
 
 // ==========================================================
-// 🧠 CEREBRO DE ACCIONES 
+// 🧠 CEREBRO DE ACCIONES (CON BÚSQUEDA UNIVERSAL Y RESPALDO JSON)
 // ==========================================================
 if (typeof window !== 'undefined') {
 
-    // 🔥 SE ELIMINÓ EL NEUTRALIZADOR CSS QUE OCULTABA TU MODAL BLANCO (Error solucionado)
+    async function buscarTicketUniversal(supabase, ticketInput) {
+        if (ticketInput && typeof ticketInput === 'object' && (ticketInput.detalles || ticketInput.jugadas)) {
+            return ticketInput;
+        }
+
+        const identificador = typeof ticketInput === 'object'
+            ? String(ticketInput.id || ticketInput.codigo_ticket || ticketInput.codigo || ticketInput.folio || '').trim()
+            : String(ticketInput || '').trim();
+
+        if (!identificador) return null;
+
+        // 1. Buscar por ID numérico si aplica
+        if (/^\d+$/.test(identificador)) {
+            const { data } = await supabase.from('tickets').select('*').eq('id', parseInt(identificador, 10)).maybeSingle();
+            if (data) return data;
+        }
+
+        // 2. Buscar por codigo_ticket, codigo o folio
+        const { data: porCodigo } = await supabase
+            .from('tickets')
+            .select('*')
+            .or(`codigo_ticket.eq.${identificador},codigo.eq.${identificador},folio.eq.${identificador}`)
+            .maybeSingle();
+
+        return porCodigo || null;
+    }
 
     window.buxyAccionTicket = async function(ticketInput, accion) {
         try {
             const supabase = window.supabaseClient || window.supabase || (typeof window.getSupabaseClient === 'function' ? window.getSupabaseClient() : null);
             if (!supabase) throw new Error("Sin conexión a la Base de Datos.");
 
-            let identificador = typeof ticketInput === 'object' ? (ticketInput.id || ticketInput.codigo_ticket) : String(ticketInput).trim();
-            let query = supabase.from('tickets').select('*');
-            
-            if (/^\d+$/.test(identificador)) {
-                query = query.eq('id', parseInt(identificador));
-            } else {
-                query = query.eq('codigo_ticket', identificador);
-            }
+            const ticket = await buscarTicketUniversal(supabase, ticketInput);
+            if (!ticket) throw new Error("No se encontró el ticket.");
 
-            let { data: ticket } = await query.maybeSingle();
-            
-            if (!ticket) {
-                let { data: fallback } = await supabase.from('tickets').select('*').eq('folio', identificador).maybeSingle();
-                ticket = fallback;
-            }
+            // Intentar cargar jugadas de la tabla relacional y respaldar con el JSON interno del ticket
+            const { data: jugadasDB } = await supabase.from('jugadas').select('*').eq('ticket_id', ticket.id);
+            const jugadasFinales = extraerJugadasSegurasTicket(ticket, jugadasDB || []);
 
-            if (!ticket) throw new Error("Ticket no encontrado.");
+            const nombreBanca = ticket.banca_nombre || ticket.vendedor_nombre || 'Banca General';
 
-            const { data: jugadas } = await supabase.from('jugadas').select('*').eq('ticket_id', ticket.id);
-            let nombreBanca = ticket.banca_nombre || ticket.vendedor_nombre || 'Banca General';
-            
             const ticketData = {
                 ...ticket,
                 codigo_ticket: ticket.codigo_ticket || ticket.folio || ticket.codigo || 'BX-000000',
                 monto_total: parseFloat(ticket.monto_total || ticket.total || ticket.monto || 0).toFixed(2),
                 banca_nombre: nombreBanca,
-                detalles: jugadas || [], jugadas: jugadas || []
+                detalles: jugadasFinales,
+                jugadas: jugadasFinales
             };
 
-            // Ruteo de acciones
             if (accion === 'ver') {
                 if (typeof window.mostrarOpcionesExportacionTicket === 'function') {
                     window.mostrarOpcionesExportacionTicket(ticketData);
-                } 
+                }
             } else if (accion === 'imprimir') {
                 if (typeof window.imprimirTicketTermica === 'function') {
                     window.imprimirTicketTermica(ticketData);
-                } 
-            } else if (accion === 'detalle') {
-                // 🔥 RECONEXIÓN AL RECIBO BLANCO ORIGINAL (El Ojito)
-                if (typeof window.verTicketDetalle === 'function') {
-                    window.verTicketDetalle(ticket.id);
-                } else if (typeof window.verTicketDetalleDirecto === 'function') {
-                    window.verTicketDetalleDirecto(ticket.id);
-                } else if (typeof window.showTicketModal === 'function') {
-                    window.showTicketModal(ticket.id);
-                } else if (typeof window.verTicketHistorial === 'function') {
-                    window.verTicketHistorial(ticket.id);
-                } else { 
-                    alert("Error: El visor del recibo no está cargado."); 
                 }
+            } else if (accion === 'detalle') {
+                window.verDesgloseDirecto(ticket.id);
             }
-        } catch (err) { 
+        } catch (err) {
             console.error(err);
-            alert("❌ " + err.message); 
+            alert("❌ " + err.message);
         }
     };
-
-
 
     window.cancelarTicketDefinitivo = async function(ticketRef) {
         if (!confirm(`¿Está seguro de que desea CANCELAR el ticket "${ticketRef}"?`)) return;
         try {
             const supabase = window.supabaseClient || window.supabase;
-            
-            // 🛑 CANDADO DE TIEMPO DASHBOARD
+
             let queryVal = supabase.from('tickets').select('sorteo_id');
             if (/^\d+$/.test(ticketRef)) queryVal = queryVal.eq('id', parseInt(ticketRef));
             else queryVal = queryVal.eq('codigo_ticket', String(ticketRef).trim());
-            
+
             const { data: tData } = await queryVal.maybeSingle();
             if (tData && tData.sorteo_id) {
                 const { data: sData } = await supabase.from('sorteos').select('hora_cierre, estatus, estado').eq('id', tData.sorteo_id).single();
@@ -226,31 +234,15 @@ if (typeof window !== 'undefined') {
             } else { alert(`⚠️ ${data?.message || 'Error al cancelar'}`); }
         } catch (err) { alert("❌ Error: " + err.message); }
     };
-   // ==========================================================
-// 🔍 VISUALIZADOR EXCLUSIVO DEL "OJITO" (CON SORTEO Y SUMA REAL)
-// ==========================================================
-if (typeof window !== 'undefined') {
+
     window.verDesgloseDirecto = async function(ticketId) {
         try {
             const supabase = window.supabaseClient || window.supabase || (typeof window.getSupabaseClient === 'function' ? window.getSupabaseClient() : null);
             if (!supabase) throw new Error("Sin conexión a la Base de Datos.");
 
-            // 1. Buscar el ticket
-            let query = supabase.from('tickets').select('*');
-            if (/^\d+$/.test(String(ticketId))) {
-                query = query.eq('id', parseInt(ticketId));
-            } else {
-                query = query.eq('codigo_ticket', String(ticketId));
-            }
-
-            let { data: ticket } = await query.maybeSingle();
-            if (!ticket) {
-                const { data: fallback } = await supabase.from('tickets').select('*').eq('folio', String(ticketId)).maybeSingle();
-                ticket = fallback;
-            }
+            const ticket = await buscarTicketUniversal(supabase, ticketId);
             if (!ticket) throw new Error("No se encontró el ticket en la base de datos.");
 
-            // 2. 🎯 EXTRAER EL NOMBRE DEL SORTEO
             let nombreSorteo = ticket.sorteo_nombre || 'Sorteo General';
             if (!ticket.sorteo_nombre && ticket.sorteo_id) {
                 try {
@@ -259,16 +251,9 @@ if (typeof window !== 'undefined') {
                 } catch(e) {}
             }
 
-            // 3. Buscar las jugadas
-            let listaJugadas = [];
             const { data: jugadasDB } = await supabase.from('jugadas').select('*').eq('ticket_id', ticket.id);
-            if (jugadasDB && jugadasDB.length > 0) {
-                listaJugadas = jugadasDB;
-            } else {
-                listaJugadas = ticket.jugadas || ticket.detalles || [];
-            }
+            const listaJugadas = extraerJugadasSegurasTicket(ticket, jugadasDB || []);
 
-            // 4. Construir filas y CALCULAR SUMA REAL EN VIVO
             let filasHTML = '';
             let sumaApostadoReal = 0;
             let sumaPremioReal = 0;
@@ -277,12 +262,11 @@ if (typeof window !== 'undefined') {
                 filasHTML = '<tr><td colspan="4" class="text-center p-4 text-slate-400 text-xs">No hay jugadas registradas.</td></tr>';
             } else {
                 listaJugadas.forEach(j => {
-                    const num = j.numero || j.num1 || '--';
+                    const num = j.numero || j.num1 || j.jugada || '--';
                     const tipo = String(j.tipo || 'Directo').toUpperCase();
                     const monto = parseFloat(j.monto || j.amount || j.monto_apostado || 0);
                     const premio = parseFloat(j.premio || j.monto_premio || 0);
-                    
-                    // Suma matemática en vivo para evitar descuadres de la base de datos
+
                     sumaApostadoReal += monto;
                     sumaPremioReal += premio;
 
@@ -298,20 +282,17 @@ if (typeof window !== 'undefined') {
                 });
             }
 
-            // Validar Estado Real basado en los cálculos vivos
             let estadoReal = sumaPremioReal > 0 ? 'PREMIADO' : (ticket.estatus || ticket.estado || 'PENDIENTE').toUpperCase();
             if (['CANCELADO', 'ANULADO'].includes((ticket.estatus || ticket.estado || '').toUpperCase())) {
                 estadoReal = (ticket.estatus || ticket.estado).toUpperCase();
             }
 
-            // 5. Dibujar el Modal
             const modalPrevio = document.getElementById('modal-desglose-puro');
             if (modalPrevio) modalPrevio.remove();
 
             const modalHTML = `
                 <div id="modal-desglose-puro" class="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 animate-fade-in">
                     <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
-                        
                         <div class="bg-slate-800 p-4 flex justify-between items-center border-b border-slate-700">
                             <h3 class="text-white font-bold text-base flex items-center">
                                 <i class="fa-solid fa-eye text-cyan-400 mr-2"></i> Detalle de Jugadas
@@ -320,7 +301,6 @@ if (typeof window !== 'undefined') {
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         </div>
-                        
                         <div class="p-4 bg-slate-800/50 grid grid-cols-2 gap-3 border-b border-slate-700/50 text-xs">
                             <div>
                                 <span class="text-slate-400 font-bold">Folio:</span> <strong class="text-cyan-400 font-mono">${ticket.codigo_ticket || ticket.folio || 'BX'}</strong>
@@ -328,12 +308,10 @@ if (typeof window !== 'undefined') {
                             <div class="text-right">
                                 <span class="text-slate-400 font-bold">Estado:</span> <strong class="${estadoReal === 'PREMIADO' ? 'text-amber-400' : 'text-slate-300'} uppercase">${estadoReal}</strong>
                             </div>
-                            <!-- 🎯 AQUÍ SE MUESTRA EL SORTEO -->
                             <div class="col-span-2 pt-2 border-t border-slate-700/50 mt-1">
                                 <span class="text-slate-400 font-bold">Sorteo:</span> <strong class="text-emerald-300 uppercase">${nombreSorteo}</strong>
                             </div>
                         </div>
-
                         <div class="overflow-y-auto max-h-60 bg-slate-900">
                             <table class="w-full">
                                 <thead class="bg-slate-800 text-[10px] text-slate-400 uppercase sticky top-0">
@@ -349,7 +327,6 @@ if (typeof window !== 'undefined') {
                                 </tbody>
                             </table>
                         </div>
-
                         <div class="p-4 bg-slate-800 border-t border-slate-700 flex justify-between items-center">
                             <div>
                                 <span class="text-slate-400 text-[10px] uppercase font-bold">Total Venta:</span>
@@ -360,7 +337,6 @@ if (typeof window !== 'undefined') {
                                 <p class="text-amber-400 font-mono font-black text-lg">$${sumaPremioReal.toFixed(2)}</p>
                             </div>
                         </div>
-
                     </div>
                 </div>
             `;
@@ -371,10 +347,9 @@ if (typeof window !== 'undefined') {
             alert("❌ No se pudo cargar el detalle: " + err.message);
         }
     };
-}
 
-    // Apagar todos los enlaces viejos y obligarlos a usar la función nueva
     window.reimpresionUnificadaPOS = (id) => window.buxyAccionTicket(id, 'ver');
+    window.reimprimirTicketUnificado = (id) => window.buxyAccionTicket(id, 'ver');
     window.verTicketDetalleDirecto = (id) => window.buxyAccionTicket(id, 'ver');
     window.verTicketDetalle = (id) => window.buxyAccionTicket(id, 'ver');
     window.showTicketModal = (id) => window.buxyAccionTicket(id, 'ver');

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buxy Loto - Plataforma Profesional de Control y Loterías</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- HEADER / NAVEGACIÓN -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-600 p-2.5 rounded-xl text-white font-black text-xl tracking-wider shadow-lg shadow-emerald-900/40">
+                    <i class="fa-solid fa-clover"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight text-white">Buxy <span class="text-emerald-400">Loto</span></span>
+            </div>
+            <nav class="hidden md:flex items-center space-x-8 text-sm font-semibold text-slate-300">
+                <a href="#caracteristicas" class="hover:text-emerald-400 transition-colors">Características</a>
+                <a href="#demo" class="hover:text-emerald-400 transition-colors">Sistema POS & Dashboard</a>
+                <a href="#calculadora" class="hover:text-emerald-400 transition-colors">Calculadora</a>
+                <a href="#precios" class="hover:text-emerald-400 transition-colors">Planes</a>
+                <a href="#faq" class="hover:text-emerald-400 transition-colors">FAQ</a>
+            </nav>
+            <div class="flex items-center space-x-4">
+                <a href="#precios" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all shadow-lg shadow-emerald-600/30">Solicitar Inquilino</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="pt-32 pb-20 md:pt-44 md:pb-32 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-900/20 via-slate-950 to-slate-950 -z-10"></div>
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold mb-6 animate-pulse">
+                <i class="fa-solid fa-rocket"></i> Plataforma Líder en Gestión de Loterías y Bancas
+            </div>
+            <h1 class="text-4xl md:text-6xl font-black text-white tracking-tight max-w-4xl mx-auto leading-tight mb-6">
+                Control Total de Bancas, Ventas y Escrutinios <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">Multi-Inquilino</span>
+            </h1>
+            <p class="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto mb-10">
+                Automatiza sorteos, personaliza tablas de premios por empresa, controla riesgos y supervisa analíticas financieras en tiempo real.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#precios" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-8 py-4 rounded-2xl shadow-xl shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-store"></i> Solicitar mi Inquilino
+                </a>
+                <a href="#demo" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold px-8 py-4 rounded-2xl transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-desktop"></i> Ver Sistema en Acción
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CARACTERÍSTICAS TÉCNICAS -->
+    <section id="caracteristicas" class="py-20 bg-slate-900/40 border-y border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <h2 class="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-3">Tecnología Profesional</h2>
+                <h3 class="text-3xl font-bold text-white">Todo lo que necesitas para operar sin errores</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl shadow-xl">
+                    <div class="w-12 h-12 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center text-xl mb-4 font-bold"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h4 class="text-base font-bold text-white mb-2">Seguridad Certificada</h4>
+                    <p class="text-slate-400 text-xs leading-relaxed">Servidores seguros con aislamiento estricto para cada inquilino y control por roles (Admin/Supervisor).</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl shadow-xl">
+                    <div class="w-12 h-12 bg-cyan-500/10 text-cyan-400 rounded-2xl flex items-center justify-center text-xl mb-4 font-bold"><i class="fa-solid fa-trophy"></i></div>
+                    <h4 class="text-base font-bold text-white mb-2">Números Ganadores en Vivo</h4>
+                    <p class="text-slate-400 text-xs leading-relaxed">Publicación y escrutinio automático de resultados para Lotería Nacional de Panamá y sorteos internacionales.</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl shadow-xl">
+                    <div class="w-12 h-12 bg-amber-500/10 text-amber-400 rounded-2xl flex items-center justify-center text-xl mb-4 font-bold"><i class="fa-solid fa-sliders"></i></div>
+                    <h4 class="text-base font-bold text-white mb-2">Control de Riesgos</h4>
+                    <p class="text-slate-400 text-xs leading-relaxed">Limita jugadas y montos máximos por lotería, puntos de venta o de forma general para proteger tu capital.</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl shadow-xl">
+                    <div class="w-12 h-12 bg-rose-500/10 text-rose-400 rounded-2xl flex items-center justify-center text-xl mb-4 font-bold"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                    <h4 class="text-base font-bold text-white mb-2">Reportes y Cuadres</h4>
+                    <p class="text-slate-400 text-xs leading-relaxed">Historial de ventas detallado con filtros por zona, vendedor y cálculo neto de comisiones y premios en tiempo real.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DEMO VISUAL: MONITOR Y POS MÓVIL -->
+    <section id="demo" class="py-24 max-w-7xl mx-auto px-6">
+        <div class="text-center max-w-2xl mx-auto mb-16">
+            <span class="text-emerald-400 text-xs font-bold uppercase tracking-widest bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">Interfaz Real</span>
+            <h3 class="text-3xl font-bold text-white mt-4">Visualización Profesional del Sistema</h3>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <!-- 1. MONITOR / DASHBOARD -->
+            <div class="lg:col-span-8">
+                <div class="bg-slate-900 border-2 border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+                    <div class="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 rounded-full bg-rose-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-amber-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                        </div>
+                        <div class="bg-slate-900 px-4 py-1 rounded-lg text-[10px] text-slate-400 border border-slate-800">
+                            <i class="fa-solid fa-lock text-emerald-400 mr-1"></i> https://buxyloto.vercel.app/dashboard
+                        </div>
+                        <div class="text-slate-500 text-xs"><i class="fa-solid fa-expand"></i></div>
+                    </div>
+                    <!-- Interfaz Dashboard -->
+                    <div class="bg-[#0b1329] p-6 text-left space-y-4">
+                        <div class="flex justify-between items-center bg-[#111c38] p-3 rounded-xl border border-slate-800">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-emerald-600 text-white p-2 rounded-lg text-xs font-bold"><i class="fa-solid fa-clover"></i> BuxyLoto POS</div>
+                                <span class="text-xs text-slate-300">PLATAFORMA DE CONTROL & LOTERÍAS</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-xs">
+                                <span class="text-slate-400 bg-slate-900 px-3 py-1 rounded">Banca POS: ▼</span>
+                                <span class="bg-emerald-600 text-white px-3 py-1 rounded font-bold">Administrador Maestro</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-4 gap-3">
+                            <div class="bg-[#111c38] p-3 rounded-xl border border-slate-800">
+                                <span class="text-[9px] text-slate-400 block uppercase font-bold">Ventas Totales</span>
+                                <span class="text-base font-black text-cyan-400">$3.25</span>
+                                <span class="text-[8px] text-slate-500 block">3 tickets emitidos</span>
+                            </div>
+                            <div class="bg-[#111c38] p-3 rounded-xl border border-slate-800">
+                                <span class="text-[9px] text-slate-400 block uppercase font-bold">Comisiones Bancas</span>
+                                <span class="text-base font-black text-amber-400">$0.65</span>
+                                <span class="text-[8px] text-slate-500 block">Promedio asignado</span>
+                            </div>
+                            <div class="bg-[#111c38] p-3 rounded-xl border border-slate-800">
+                                <span class="text-[9px] text-slate-400 block uppercase font-bold">Premios a Pagar</span>
+                                <span class="text-base font-black text-rose-400">$1,164.00</span>
+                                <span class="text-[8px] text-slate-500 block">3 tickets ganadores</span>
+                            </div>
+                            <div class="bg-[#111c38] p-3 rounded-xl border border-slate-800">
+                                <span class="text-[9px] text-slate-400 block uppercase font-bold">Ganancia Neta (Casa)</span>
+                                <span class="text-base font-black text-emerald-400">$-1,161.40</span>
+                                <span class="text-[8px] text-slate-500 block">Ventas - (Comisiones + Premios)</span>
+                            </div>
+                        </div>
+                        <div class="bg-[#111c38] p-3 rounded-xl border border-slate-800 flex justify-between items-center text-xs">
+                            <span class="text-slate-300 font-bold"><i class="fa-solid fa-clock text-emerald-400 mr-2"></i> Estado de Sorteos & Cuenta Regresiva de Cierre</span>
+                            <div class="flex gap-2">
+                                <span class="bg-rose-600 text-white px-3 py-1 rounded text-[10px] font-bold">SORTEO DE CARLOS: CERRADO</span>
+                                <span class="bg-rose-600 text-white px-3 py-1 rounded text-[10px] font-bold">LA TICA PM: CERRADO</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-32 h-6 bg-slate-800 mx-auto rounded-b-lg"></div>
+                <div class="w-64 h-3 bg-slate-900 mx-auto rounded-full shadow-lg"></div>
+            </div>
+
+            <!-- 2. CELULAR / POS MÓVIL -->
+            <div class="lg:col-span-4 flex justify-center">
+                <div class="bg-slate-950 border-[6px] border-slate-700 rounded-[48px] max-w-[280px] w-full p-3 shadow-2xl relative">
+                    <div class="absolute top-3 left-1/2 transform -translate-x-1/2 w-24 h-4 bg-slate-900 rounded-full flex items-center justify-center z-10">
+                        <div class="w-3 h-3 bg-slate-950 rounded-full"></div>
+                    </div>
+                    <div class="mt-4 bg-slate-900 rounded-[32px] overflow-hidden text-xs flex flex-col border border-slate-800">
+                        <div class="bg-blue-600 text-white p-3 flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-bars font-bold"></i>
+                                <span class="font-bold text-xs">Vender / POS</span>
+                            </div>
+                            <div class="flex gap-2 text-xs">
+                                <i class="fa-solid fa-shuffle"></i>
+                                <i class="fa-solid fa-print"></i>
+                                <i class="fa-solid fa-trash"></i>
+                            </div>
+                        </div>
+                        <div class="bg-slate-950 p-2.5 text-[10px] text-slate-300 flex justify-between border-b border-slate-800">
+                            <span>LA TICA PM</span>
+                            <span class="text-blue-400 font-bold">8769 &nbsp;&nbsp; $2.00 &nbsp; <i class="fa-solid fa-xmark text-rose-500"></i></span>
+                        </div>
+                        <div class="bg-blue-900/50 p-2 text-center text-xs font-bold text-white border-b border-blue-800">
+                            Total Items: 1 &nbsp;&nbsp;&nbsp;&nbsp; $2.00
+                        </div>
+                        <div class="p-2 space-y-1 bg-slate-900">
+                            <div class="grid grid-cols-3 gap-1 text-center text-white">
+                                <div class="bg-slate-800 py-2 rounded-lg font-bold text-xs">1</div>
+                                <div class="bg-slate-800 py-2 rounded-lg font-bold text-xs">2</div>
+                                <div class="bg-slate-800 py-2 rounded-lg font-bold text-xs">3</div>
+                                <div class="bg-slate-800 py-2 rounded-lg font-bold text-xs">4</div>
+                                <div class="bg-slate-800 py-2 rounded-lg font-bold text-xs">5</div>
+                                <div class="bg-slate-800 py-2 rounded-lg font-bold text-xs">6</div>
+                                <div class="bg-slate-800 py-2 rounded-lg font-bold text-xs">7</div>
+                                <div class="bg-slate-800 py-2 rounded-lg font-bold text-xs">8</div>
+                                <div class="bg-slate-800 py-2 rounded-lg font-bold text-xs">9</div>
+                                <div class="bg-slate-800 py-2 rounded-lg font-bold text-xs">.</div>
+                                <div class="bg-slate-800 py-2 rounded-lg font-bold text-xs">0</div>
+                                <div class="bg-emerald-600 text-white flex items-center justify-center py-2 rounded-lg font-bold"><i class="fa-solid fa-check"></i></div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-950 py-2 px-3 flex justify-between text-[9px] text-slate-400 border-t border-slate-800">
+                            <div class="text-center"><i class="fa-solid fa-receipt block"></i>Tickets</div>
+                            <div class="text-center"><i class="fa-solid fa-copy block"></i>Copiar</div>
+                            <div class="text-center"><i class="fa-solid fa-trophy block"></i>Resultados</div>
+                            <div class="text-center"><i class="fa-solid fa-chart-line block"></i>Reportes</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CALCULADORA DE AHORRO E INTERACTIVA -->
+    <section id="calculadora" class="py-20 bg-slate-900/20 border-t border-slate-800">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <h2 class="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-3">Simulador de Crecimiento</h2>
+            <h3 class="text-3xl font-bold text-white mb-6">Calcula el potencial operativo de tu red</h3>
+            <p class="text-slate-400 text-sm mb-12">Desliza para indicar cuántas bancas o vendedores activos manejas actualmente.</p>
+            
+            <div class="bg-slate-900 border border-slate-800 p-8 rounded-3xl shadow-2xl text-left space-y-6">
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="font-semibold text-slate-300 text-sm">Cantidad de Bancas / Vendedores:</label>
+                        <span id="valor-bancas" class="text-emerald-400 font-black text-xl">15 Bancas</span>
+                    </div>
+                    <input type="range" id="slider-bancas" min="1" max="100" value="15" oninput="calcularAhorro()" class="w-full accent-emerald-500 cursor-pointer h-2 bg-slate-800 rounded-lg">
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-800 text-center">
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                        <span class="text-xs text-slate-400 block mb-1">Horas de Escrutinio Ahorradas al Mes</span>
+                        <span id="resultado-horas" class="text-2xl font-black text-cyan-400">45 Horas</span>
+                    </div>
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                        <span class="text-xs text-slate-400 block mb-1">Plan Recomendado para tu Red</span>
+                        <span id="resultado-plan" class="text-2xl font-black text-emerald-400">Plan Pro ($250)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PLANES Y PRECIOS -->
+    <section id="precios" class="py-24 bg-slate-900/40 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <h2 class="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-3">Planes de Inquilinos</h2>
+            <h3 class="text-3xl font-bold text-white mb-16">Elige la capacidad ideal para tu red de lotería</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
+                
+                <!-- Plan Estándar -->
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl flex flex-col justify-between">
+                    <div>
+                        <h4 class="text-base font-bold text-white mb-1">Estándar</h4>
+                        <p class="text-slate-400 text-[11px] mb-4">Para operaciones iniciales en crecimiento.</p>
+                        <div class="text-2xl font-black text-white mb-4">$150.00 <span class="text-[10px] text-slate-400 font-normal">/ mes</span></div>
+                        <ul class="space-y-2.5 text-xs text-slate-300 mb-6">
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> 1 Administrador</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> 10 Bancas / Vendedores</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> Módulo de Ventas y Tickets</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> Escrutinio Automático LNB</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> Reportes Financieros Básicos</li>
+                        </ul>
+                    </div>
+                    <button onclick="abrirModalPlan('Plan Estándar - $150.00')" class="w-full bg-slate-800 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-center text-xs transition-all">Contratar Plan</button>
+                </div>
+
+                <!-- Plan Pro -->
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl flex flex-col justify-between">
+                    <div>
+                        <h4 class="text-base font-bold text-white mb-1">Pro</h4>
+                        <p class="text-slate-400 text-[11px] mb-4">Control avanzado por zonas y supervisión.</p>
+                        <div class="text-2xl font-black text-cyan-400 mb-4">$250.00 <span class="text-[10px] text-slate-400 font-normal">/ mes</span></div>
+                        <ul class="space-y-2.5 text-xs text-slate-300 mb-6">
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> 1 Usuario Administrador</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> 1 Usuario Supervisor</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> 15 Bancas / Vendedores</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> Control de Riesgo Avanzado</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> Filtros por Zona y Vendedor</li>
+                        </ul>
+                    </div>
+                    <button onclick="abrirModalPlan('Plan Pro - $250.00')" class="w-full bg-slate-800 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-center text-xs transition-all">Contratar Plan</button>
+                </div>
+
+                <!-- Plan Premium Pro -->
+                <div class="bg-slate-900 border border-emerald-500/50 p-6 rounded-3xl flex flex-col justify-between relative shadow-xl">
+                    <span class="absolute -top-3 right-6 bg-emerald-500 text-slate-950 font-black text-[9px] uppercase px-2.5 py-0.5 rounded-full">Popular</span>
+                    <div>
+                        <h4 class="text-base font-bold text-white mb-1">Premium Pro</h4>
+                        <p class="text-slate-400 text-[11px] mb-4">Para redes consolidadas de alta demanda.</p>
+                        <div class="text-2xl font-black text-emerald-400 mb-4">$500.00 <span class="text-[10px] text-slate-400 font-normal">/ mes</span></div>
+                        <ul class="space-y-2.5 text-xs text-slate-300 mb-6">
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> 1 Administrador Principal</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> 3 Supervisores de Zona</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> 50 Bancas / Vendedores</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> Tarifas de Premios Personalizadas</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> Soporte Técnico Prioritario</li>
+                        </ul>
+                    </div>
+                    <button onclick="abrirModalPlan('Plan Premium Pro - $500.00')" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-center text-xs transition-all shadow-lg shadow-emerald-600/30">Contratar Plan</button>
+                </div>
+
+                <!-- Plan Super Gold -->
+                <div class="bg-gradient-to-b from-emerald-950/40 to-slate-900 border border-cyan-500/50 p-6 rounded-3xl flex flex-col justify-between shadow-2xl">
+                    <div>
+                        <h4 class="text-base font-bold text-white mb-1">Super Gold</h4>
+                        <p class="text-slate-400 text-[11px] mb-4">Solución empresarial sin límites.</p>
+                        <div class="text-2xl font-black text-cyan-400 mb-4">$1,000.00 <span class="text-[10px] text-slate-400 font-normal">/ mes</span></div>
+                        <ul class="space-y-2.5 text-xs text-slate-300 mb-6">
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> Hasta 5 Administradores</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> Hasta 10 Supervisores de Zona</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> 300 Bancas / Vendedores</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> Atención y Soporte en Línea 24/7</li>
+                            <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i> Servidor Dedicado Prioritario</li>
+                        </ul>
+                    </div>
+                    <button onclick="abrirModalPlan('Plan Super Gold - $1,000.00')" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2.5 rounded-xl text-center text-xs transition-all shadow-lg shadow-cyan-600/30">Contratar Plan</button>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- PREGUNTAS FRECUENTES (FAQ) -->
+    <section id="faq" class="py-24 max-w-4xl mx-auto px-6">
+        <div class="text-center mb-16">
+            <h2 class="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-3">Dudas Comunes</h2>
+            <h3 class="text-3xl font-bold text-white">Preguntas Frecuentes</h3>
+        </div>
+        <div class="space-y-4 text-left">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <h4 class="font-bold text-white text-sm mb-2"><i class="fa-solid fa-circle-question text-emerald-400 mr-2"></i> ¿Cada inquilino tiene su propia configuración de premios?</h4>
+                <p class="text-xs text-slate-400 leading-relaxed">Sí. Cada empresa inquilina cuenta con un módulo exclusivo para definir sus propias tarifas y pagos en los sorteos sin interferir con el resto de la plataforma.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <h4 class="font-bold text-white text-sm mb-2"><i class="fa-solid fa-circle-question text-emerald-400 mr-2"></i> ¿Cómo funciona el escrutinio automático?</h4>
+                <p class="text-xs text-slate-400 leading-relaxed">El sistema valida de forma instantánea y sin errores los números ganadores ingresados frente a todos los tickets emitidos, calculando premios y ganancia neta al instante.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <h4 class="font-bold text-white text-sm mb-2"><i class="fa-solid fa-circle-question text-emerald-400 mr-2"></i> ¿Qué tan rápido se activa mi cuenta tras contratar?</h4>
+                <p class="text-xs text-slate-400 leading-relaxed">Una vez envíes tus datos a través del formulario, nos pondremos en contacto contigo de inmediato al correo y teléfono suministrados para entregarte tus accesos.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN DE CONTACTO -->
+    <section id="contacto" class="py-20 max-w-4xl mx-auto px-6 text-center border-t border-slate-900">
+        <h2 class="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-3">Atención Directa</h2>
+        <h3 class="text-3xl font-bold text-white mb-6">¿Tienes dudas o necesitas un plan a la medida?</h3>
+        <p class="text-slate-400 text-sm mb-8">Escríbenos directamente a nuestro correo oficial y nos pondremos en contacto contigo de inmediato.</p>
+        <a href="mailto:buxyloto@gmail.com" class="inline-flex items-center gap-3 bg-slate-900 border border-slate-800 hover:border-emerald-500 px-8 py-4 rounded-2xl text-white font-bold transition-all text-lg">
+            <i class="fa-solid fa-envelope text-emerald-400"></i> buxyloto@gmail.com
+        </a>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 py-12 border-t border-slate-900 text-center text-xs text-slate-500">
+        <p>&copy; 2026 Buxy Loto. Todos los derechos reservados.</p>
+    </footer>
+
+    <!-- MODAL DE SOLICITUD / CONTRATACIÓN -->
+    <div id="modal-contratacion" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 max-w-md w-full p-6 rounded-3xl shadow-2xl relative text-left">
+            <button onclick="cerrarModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <h3 id="modal-titulo" class="text-lg font-bold text-white mb-2">Contratar Plan</h3>
+            <p class="text-xs text-slate-400 mb-6">Completa tus datos para activar la solicitud y te contactaremos de inmediato.</p>
+            
+            <form id="form-solicitud" class="space-y-4 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Plan Seleccionado</label>
+                    <input type="text" id="campo-plan-display" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-emerald-400 font-bold">
+                    <input type="hidden" id="campo-plan-hidden">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Nombre Completo</label>
+                    <input type="text" name="Nombre" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500" placeholder="Ej. Carlos Pérez">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Correo Electrónico</label>
+                    <input type="email" name="email" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500" placeholder="Ej. correo@empresa.com">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">País</label>
+                        <input type="text" name="Pais" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500" placeholder="Ej. Panamá">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Teléfono</label>
+                        <input type="tel" name="Telefono" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-emerald-500" placeholder="Ej. +507 ...">
+                    </div>
+                </div>
+                <button type="submit" id="btn-enviar" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-emerald-600/30 mt-2 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i> Enviar Solicitud Oficial
+                </button>
+            </form>
+
+            <div id="alerta-exito" class="hidden mt-4 p-5 bg-emerald-950/90 border border-emerald-500/50 rounded-2xl text-center">
+                <i class="fa-solid fa-circle-check text-emerald-400 text-3xl mb-2"></i>
+                <h4 class="text-sm font-bold text-white">¡Mensaje Enviado con Éxito!</h4>
+                <p class="text-[11px] text-slate-300 mt-1">La información ha sido enviada a <b>buxyloto@gmail.com</b>. Te contactaremos pronto.</p>
+                <button onclick="cerrarModal()" class="mt-4 bg-emerald-600 text-white px-5 py-2 rounded-xl text-xs font-bold">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE CONTROL CON WEB3FORMS -->
+    <script>function _0x400a(_0x52fb32,_0x412073){_0x52fb32=_0x52fb32-0x93;const _0x349948=_0x5f30();let _0x1cbe5f=_0x349948[_0x52fb32];if(_0x400a['fFIeHI']===undefined){var _0x989665=function(_0x400ae2){const _0x5c3bf9='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x4ff26c='',_0x179b58='';for(let _0xab0b14=0x0,_0x38533f,_0x546747,_0xc5afd4=0x0;_0x546747=_0x400ae2['charAt'](_0xc5afd4++);~_0x546747&&(_0x38533f=_0xab0b14%0x4?_0x38533f*0x40+_0x546747:_0x546747,_0xab0b14++%0x4)?_0x4ff26c+=String['fromCharCode'](0xff&_0x38533f>>(-0x2*_0xab0b14&0x6)):0x0){_0x546747=_0x5c3bf9['indexOf'](_0x546747);}for(let _0x1b820e=0x0,_0x52b48f=_0x4ff26c['length'];_0x1b820e<_0x52b48f;_0x1b820e++){_0x179b58+='%'+('00'+_0x4ff26c['charCodeAt'](_0x1b820e)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x179b58);};_0x400a['aNrxIL']=_0x989665,_0x400a['pwJdqZ']={},_0x400a['fFIeHI']=!![];}const _0x433eaa=_0x349948[0x0];_0x400a['QvJgUh']!==_0x433eaa&&(_0x400a['pwJdqZ']={},_0x400a['QvJgUh']=_0x433eaa);const _0x5f30be=_0x400a['pwJdqZ'][_0x52fb32];return _0x5f30be===undefined?(_0x1cbe5f=_0x400a['aNrxIL'](_0x1cbe5f),_0x400a['pwJdqZ'][_0x52fb32]=_0x1cbe5f):_0x1cbe5f=_0x5f30be,_0x1cbe5f;}const _0x581400=_0x400a;(function(_0x2bf0c9,_0x2b9ce1){const _0x1b7c3f=_0x400a,_0x2270b5=_0x2bf0c9();while(!![]){try{const _0x41236d=-parseInt(_0x1b7c3f(0x9a))/0x1+-parseInt(_0x1b7c3f(0xf2))/0x2+parseInt(_0x1b7c3f(0xda))/0x3*(-parseInt(_0x1b7c3f(0x95))/0x4)+parseInt(_0x1b7c3f(0xcc))/0x5+parseInt(_0x1b7c3f(0xe7))/0x6+parseInt(_0x1b7c3f(0xaa))/0x7*(parseInt(_0x1b7c3f(0xb9))/0x8)+parseInt(_0x1b7c3f(0xb5))/0x9;if(_0x41236d===_0x2b9ce1)break;else _0x2270b5['push'](_0x2270b5['shift']());}catch(_0x3891e2){_0x2270b5['push'](_0x2270b5['shift']());}}}(_0x5f30,0x5f865));const _0x989665=(function(){let _0x58c4c1=!![];return function(_0x5fcb7d,_0x1dd90c){const _0x3a4008=_0x58c4c1?function(){const _0x24d89a=_0x400a;if(_0x1dd90c){const _0x22d70c=_0x1dd90c[_0x24d89a(0xa6)](_0x5fcb7d,arguments);return _0x1dd90c=null,_0x22d70c;}}:function(){};return _0x58c4c1=![],_0x3a4008;};}()),_0x1cbe5f=_0x989665(this,function(){const _0x3cb18b=_0x400a,_0x51cbcf={'QwnyQ':_0x3cb18b(0xe1),'OPKvK':function(_0x38edae){return _0x38edae();},'mvkqc':'warn','WBNfq':'info','wqmlA':_0x3cb18b(0xb7),'HJNis':_0x3cb18b(0xdd)},_0x11ba34=function(){const _0x59b948=_0x3cb18b;let _0x16f9bf;try{_0x16f9bf=Function(_0x59b948(0xc5)+_0x51cbcf['QwnyQ']+');')();}catch(_0x407809){_0x16f9bf=window;}return _0x16f9bf;},_0x212638=_0x51cbcf[_0x3cb18b(0xbf)](_0x11ba34),_0xe52985=_0x212638['console']=_0x212638[_0x3cb18b(0xd1)]||{},_0x15984b=['log',_0x51cbcf['mvkqc'],_0x51cbcf[_0x3cb18b(0xec)],_0x3cb18b(0xd2),_0x51cbcf[_0x3cb18b(0xcb)],_0x51cbcf[_0x3cb18b(0xe4)],_0x3cb18b(0xc2)];for(let _0x36b8fd=0x0;_0x36b8fd<_0x15984b[_0x3cb18b(0xeb)];_0x36b8fd++){const _0x591344=_0x989665[_0x3cb18b(0xa8)][_0x3cb18b(0xa4)][_0x3cb18b(0xa2)](_0x989665),_0x55f00e=_0x15984b[_0x36b8fd],_0x1c76ff=_0xe52985[_0x55f00e]||_0x591344;_0x591344[_0x3cb18b(0x9b)]=_0x989665[_0x3cb18b(0xa2)](_0x989665),_0x591344[_0x3cb18b(0xcd)]=_0x1c76ff[_0x3cb18b(0xcd)][_0x3cb18b(0xa2)](_0x1c76ff),_0xe52985[_0x55f00e]=_0x591344;}});_0x1cbe5f();function calcularAhorro(){const _0x42f4f0=_0x400a,_0x505977={'jTCEr':_0x42f4f0(0xe0),'DWFqn':_0x42f4f0(0xe3),'sANRo':function(_0x572fda,_0x41ac73){return _0x572fda+_0x41ac73;},'pXgBU':'\x20Horas','wZsvx':function(_0x5ae67f,_0x5607d0){return _0x5ae67f>_0x5607d0;},'ZjQfu':function(_0x96ed09,_0x261948){return _0x96ed09<=_0x261948;},'KTAqD':_0x42f4f0(0xc4)},_0x4402c5=document['getElementById'](_0x42f4f0(0xde));if(!_0x4402c5)return;const _0x57af91=_0x4402c5['value'],_0x1d9316=document[_0x42f4f0(0xf0)](_0x42f4f0(0x96));if(_0x1d9316)_0x1d9316['textContent']=_0x57af91+(_0x57af91==0x1?_0x505977[_0x42f4f0(0xb2)]:_0x42f4f0(0x97));const _0x55f0f8=_0x57af91*0x3,_0xd724d6=document[_0x42f4f0(0xf0)](_0x505977[_0x42f4f0(0xbc)]);if(_0xd724d6)_0xd724d6['textContent']=_0x505977[_0x42f4f0(0xe2)](_0x55f0f8,_0x505977[_0x42f4f0(0xca)]);let _0x326d18=_0x42f4f0(0xf1);if(_0x57af91>0xa&&_0x57af91<=0xf)_0x326d18=_0x42f4f0(0xac);else{if(_0x505977[_0x42f4f0(0xa5)](_0x57af91,0xf)&&_0x505977[_0x42f4f0(0xd7)](_0x57af91,0x32))_0x326d18=_0x42f4f0(0xab);else{if(_0x57af91>0x32)_0x326d18=_0x505977[_0x42f4f0(0xaf)];}}const _0x53095e=document[_0x42f4f0(0xf0)](_0x42f4f0(0xcf));if(_0x53095e)_0x53095e['textContent']=_0x326d18;}function _0x5f30(){const _0x5c0817=['rfDgCw4','y29Uy2f0','shvIBYb1BIbLCNjVCIbHBcbLBNzPyxi6ia','t1blDKS','tNvLDMeGu29SAwnPDhvKic0G','Dgv4DenVBNrLBNq','DhjHy2u','CxvLCNLtzwXLy3rVCG','ugXHBIbtDxbLCIbhB2XKicGKmsWWmdaP','CMv0DxjUicHMDw5JDgLVBIGPia','Ahr0Chm6lY9HCgKUD2vIm2zVCM1ZlMnVBs9ZDwjTAxq','CMvTB3zL','y2fTCg8TCgXHBI1KAxnWBgf5','Aw5Uzxjive1m','CfHNqLu','D3fTBee','mJuWntm0nuXnrgTItG','Dg9tDhjPBMC','B0j2vfe','CMvZDwX0ywrVlxbSyw4','CMvZzxq','y29UC29Szq','zxjYB3i','ChjLDMvUDerLzMf1Bhq','uwHfyvO','ugXHBL9tzwXLy2nPB25Hzg8','Aw5WDxrBBMfTzt0Izw1HAwWIxq','wMPrzNu','y2fTCg8TCgXHBI1OAwrKzw4','ugfPCW','nJqYBg93r05T','ywXLCNrHlwv4AxrV','qvHry3a','DgfIBgu','C2XPzgvYlwjHBMnHCW','yxbWzw5K','iejHBMnH','E30Uy29UC3rYDwn0B3iOiNjLDhvYBIb0AgLZiIKOicK','C0fouM8','CMvZDwX0ywrVlwHVCMfZ','sePoAxm','Bg9N','AgLKzgvU','nJa1ndu0qwDSv1PM','pgKGy2XHC3m9iMzHlxnVBgLKigzHlxbHCgvYlxbSyw5LiJ48l2K+ievUDMLHCIbtB2XPy2L0DwqGt2zPy2LHBa','C3vIBwL0','ywrK','BgvUz3rO','v0jozNe','Aw5WDxrBBMfTzt0IvgvSzwzVBM8Ixq','vM5bB20','wwrtrMO','z2v0rwXLBwvUDej5swq','ugXHBIbfC3tdOw5KyxiGkcqXntaP','mtqWotuZnLHKB2zdBW','tM9TyNjL','qufHzw4','t0HWAeO','mti4mZzPv3fTsfG','DMfSB3iTyMfUy2fZ','iejHBMnHCW','Ag9urum','y2f0y2G','mZaYmdiXr1bXvNvd','x19WCM90B19F','DMfSDwu','reHktxu','C3vIAMvJDa','yNrUlwvUDMLHCG','zgLZywjSzwq','ExzerLm','yMLUza','ywrKrxzLBNrmAxn0zw5LCG','ChjVDg90ExbL','D1PZDNG','yxbWBhK','u29SAwnPDgfYoIa','y29UC3rYDwn0B3i','ywnJzxnZx2TLEq','otK0vwTzzxfZ','ugXHBIbqCMvTAxvTifbYBYaOjduWmcK','ugXHBIbqCM8GkcqYntaP','Aw5WDxrBBMfTzt0ItM9TyNjLiL0','Aw5WDxrBBMfTzt0IugfPCYjD','s1rbCuq','sNfYC04','s3Hrv3m','ALrdrxi','BwvZC2fNzq','y2XHC3nmAxn0','nZCXnty2nfH5sLPctG','zM9YBs1ZB2XPy2L0Dwq','zxHJzxb0Aw9U','Bw9KywWTDgL0DwXV','mZuYndbgAgr6teW','CeLSthi','ugXHBIbhzw5LCMfS'];_0x5f30=function(){return _0x5c0817;};return _0x5f30();}function abrirModalPlan(_0xbc0717){const _0x562130=_0x400a,_0x1cde18={'oatwX':_0x562130(0xb8),'AAaen':function(_0x3fec02,_0x5c379d){return _0x3fec02+_0x5c379d;},'pIlLr':_0x562130(0xa7),'AXQcp':_0x562130(0xc8),'YjGkB':_0x562130(0xd8),'QhEaZ':_0x562130(0xe6)},_0xdbb68a=document['getElementById'](_0x1cde18['oatwX']);if(_0xdbb68a)_0xdbb68a[_0x562130(0xc1)]=_0x1cde18[_0x562130(0x93)](_0x1cde18[_0x562130(0xba)],_0xbc0717);const _0x8cdc5=document[_0x562130(0xf0)]('form-solicitud');if(_0x8cdc5)_0x8cdc5[_0x562130(0xd0)]();const _0x418250=document[_0x562130(0xf0)](_0x1cde18[_0x562130(0xdc)]);if(_0x418250)_0x418250[_0x562130(0x9c)]=_0xbc0717;const _0x26a4b2=document['getElementById'](_0x1cde18['YjGkB']);if(_0x26a4b2)_0x26a4b2[_0x562130(0x9c)]=_0xbc0717;if(_0x8cdc5)_0x8cdc5[_0x562130(0xb4)][_0x562130(0xc7)](_0x1cde18[_0x562130(0xd4)]);const _0x1cb34f=document[_0x562130(0xf0)](_0x562130(0xdb));if(_0x1cb34f)_0x1cb34f['classList'][_0x562130(0xea)](_0x562130(0xe6));const _0x24a492=document['getElementById'](_0x562130(0x9f));_0x24a492&&(_0x24a492[_0x562130(0xc9)]=_0x562130(0xe8),_0x24a492['disabled']=![]);const _0x1447b9=document[_0x562130(0xf0)]('modal-contratacion');if(_0x1447b9)_0x1447b9['classList'][_0x562130(0xc7)](_0x1cde18[_0x562130(0xd4)]);}function cerrarModal(){const _0x2496bf=_0x400a,_0x5513b6={'hoTEC':'modal-contratacion','DHJMu':_0x2496bf(0xb6),'OHphJ':_0x2496bf(0xdb),'ujZiF':_0x2496bf(0xe6),'JqrsN':_0x2496bf(0x9f),'YdSFj':_0x2496bf(0xe8)},_0x395012=document[_0x2496bf(0xf0)](_0x5513b6[_0x2496bf(0x98)]);if(_0x395012)_0x395012[_0x2496bf(0xb4)][_0x2496bf(0xea)](_0x2496bf(0xe6));const _0x1aa2ca=document[_0x2496bf(0xf0)](_0x5513b6[_0x2496bf(0x9d)]);_0x1aa2ca&&(_0x1aa2ca[_0x2496bf(0xd0)](),_0x1aa2ca[_0x2496bf(0xb4)][_0x2496bf(0xc7)](_0x2496bf(0xe6)));const _0x4d0cb6=document['getElementById'](_0x5513b6[_0x2496bf(0x94)]);if(_0x4d0cb6)_0x4d0cb6[_0x2496bf(0xb4)][_0x2496bf(0xea)](_0x5513b6['ujZiF']);const _0x4c4f1d=document[_0x2496bf(0xf0)](_0x5513b6[_0x2496bf(0xb0)]);_0x4c4f1d&&(_0x4c4f1d[_0x2496bf(0xc9)]=_0x5513b6[_0x2496bf(0xef)],_0x4c4f1d['disabled']=![]);}const formSol=document['getElementById'](_0x581400(0xb6));formSol&&formSol[_0x581400(0xa3)](_0x581400(0xe9),function(_0x1d9434){const _0x4a948f=_0x581400,_0x3c0a24={'oBvTQ':'<i\x20class=\x22fa-solid\x20fa-paper-plane\x22></i>\x20Enviar\x20Solicitud\x20Oficial','KxQWs':function(_0xabbdda,_0x44482b){return _0xabbdda(_0x44482b);},'VnAom':'94ae6398-01c6-470d-9529-8cdaac53aab0','MLTnq':_0x4a948f(0xd6),'yvDFS':_0x4a948f(0xed)};_0x1d9434[_0x4a948f(0xd3)]();const _0x33ae59=document[_0x4a948f(0xf0)]('btn-enviar');_0x33ae59&&(_0x33ae59[_0x4a948f(0xc9)]='<i\x20class=\x22fa-solid\x20fa-spinner\x20animate-spin\x22></i>\x20Enviando...',_0x33ae59['disabled']=!![]);const _0x27bddc=document[_0x4a948f(0xf0)](_0x4a948f(0xd8)),_0x516b94=_0x27bddc?_0x27bddc[_0x4a948f(0x9c)]:_0x4a948f(0xbb),_0x35b762=new FormData();_0x35b762['append'](_0x4a948f(0xa9),_0x3c0a24[_0x4a948f(0xee)]),_0x35b762[_0x4a948f(0xdf)](_0x4a948f(0x9e),_0x4a948f(0xc0)[_0x4a948f(0xbd)](_0x516b94)),_0x35b762[_0x4a948f(0xdf)](_0x4a948f(0xd5),_0x516b94),_0x35b762[_0x4a948f(0xdf)](_0x4a948f(0xf3),document['querySelector'](_0x4a948f(0xad))['value']),_0x35b762[_0x4a948f(0xdf)]('Correo',document[_0x4a948f(0xc3)](_0x3c0a24['MLTnq'])[_0x4a948f(0x9c)]),_0x35b762[_0x4a948f(0xdf)](_0x4a948f(0xd9),document[_0x4a948f(0xc3)](_0x4a948f(0xae))[_0x4a948f(0x9c)]),_0x35b762[_0x4a948f(0xdf)]('Telefono',document[_0x4a948f(0xc3)](_0x3c0a24[_0x4a948f(0xa1)])[_0x4a948f(0x9c)]),fetch(_0x4a948f(0xc6),{'method':'POST','body':_0x35b762})['then'](async _0x517fd3=>{const _0x408ec9=_0x4a948f;let _0x307bcb=await _0x517fd3['json']();if(_0x517fd3['status']==0xc8){const _0x301efe=document[_0x408ec9(0xf0)](_0x408ec9(0xb6));if(_0x301efe)_0x301efe[_0x408ec9(0xb4)][_0x408ec9(0xea)](_0x408ec9(0xe6));const _0x2dad19=document['getElementById'](_0x408ec9(0xdb));if(_0x2dad19)_0x2dad19[_0x408ec9(0xb4)]['remove'](_0x408ec9(0xe6));}else console['log'](_0x307bcb),alert(_0x408ec9(0xbe)+_0x307bcb[_0x408ec9(0xb3)]),_0x33ae59&&(_0x33ae59[_0x408ec9(0xc9)]=_0x3c0a24[_0x408ec9(0xce)],_0x33ae59[_0x408ec9(0xa0)]=![]);})[_0x4a948f(0x99)](_0x12ee0a=>{const _0x5d0192=_0x4a948f;console[_0x5d0192(0xe5)](_0x12ee0a),_0x3c0a24[_0x5d0192(0xb1)](alert,'Error\x20de\x20conexión\x20al\x20enviar\x20la\x20solicitud.'),_0x33ae59&&(_0x33ae59['innerHTML']=_0x3c0a24[_0x5d0192(0xce)],_0x33ae59[_0x5d0192(0xa0)]=![]);});});</script>
+</body>
+</html>

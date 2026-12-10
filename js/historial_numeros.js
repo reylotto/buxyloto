@@ -1,6 +1,26 @@
 // ==========================================================================
-// 📊 MÓDULO DE HISTORIAL Y CONTROL DE NÚMEROS (GLOBAL Y SEGURO)
+// 📊 MÓDULO DE HISTORIAL Y CONTROL DE NÚMEROS (GLOBAL, SEGURO Y BLINDADO RLS)
 // ==========================================================================
+
+function extraerJugadasTicketNumeros(ticket, jugadasDB = []) {
+    if (Array.isArray(jugadasDB) && jugadasDB.length > 0) {
+        return jugadasDB;
+    }
+
+    let raw = (Array.isArray(ticket.detalles) && ticket.detalles.length > 0)
+        ? ticket.detalles
+        : (ticket.jugadas || ticket.detalles || ticket.items || []);
+
+    if (typeof raw === 'string') {
+        try {
+            raw = JSON.parse(raw);
+        } catch (e) {
+            raw = [];
+        }
+    }
+
+    return Array.isArray(raw) ? raw : [];
+}
 
 function initHistorialNumerosModule() {
     const inputFecha = document.getElementById('filtro-fecha-numeros');
@@ -89,7 +109,7 @@ window.cargarHistorialNumeros = async function() {
         if (inquilinoId && inquilinoId !== 'null' && inquilinoId !== 'undefined' && String(inquilinoId).trim() !== '') {
             queryReglas = queryReglas.eq('inquilino_id', inquilinoId);
         } else {
-            queryReglas = queryReglas.is('inquilino_id', null); // Aislar para el Administrador Maestro
+            queryReglas = queryReglas.is('inquilino_id', null);
         }
         const { data: reglas } = await queryReglas;
 
@@ -104,14 +124,18 @@ window.cargarHistorialNumeros = async function() {
             mapaTopes[nKey === '*' || nKey === '+' ? `${lKey}_${tKey}_GENERAL` : `${lKey}_${tKey}_${nKey}`] = max;
         });
 
-        const startOfDay = `${fechaFiltro}T00:00:00`;
-        const endOfDay = `${fechaFiltro}T23:59:59`;
+        const startOfDay = `${fechaFiltro}T00:00:00.000Z`;
+        const endOfDay = `${fechaFiltro}T23:59:59.999Z`;
 
         const sesion = JSON.parse(localStorage.getItem('usuario_sesion') || '{}');
         const rol = String(sesion.rol || '').toLowerCase();
         
-        // 🔥 3. BLINDAR CONSULTA PRINCIPAL DE TICKETS ESTRICTO (incluye sorteo_nombre para respaldo)
-        let queryTickets = supabase.from('tickets').select('id, sorteo_id, sorteo_nombre').gte('created_at', startOfDay).lte('created_at', endOfDay);
+        // 🔥 3. CONSULTA BLINDADA DE TICKETS (INCLUYE JSON detalles/jugadas Y FILTRO DE FECHA DUAL)
+        let queryTickets = supabase
+            .from('tickets')
+            .select('id, sorteo_id, sorteo_nombre, estatus, estado, detalles, jugadas, fecha, created_at')
+            .or(`fecha.eq.${fechaFiltro},and(created_at.gte.${startOfDay},created_at.lte.${endOfDay})`);
+
         if (inquilinoId && inquilinoId !== 'null' && inquilinoId !== 'undefined' && inquilinoId.trim() !== '') {
             queryTickets = queryTickets.eq('inquilino_id', inquilinoId);
         } else {
@@ -147,58 +171,84 @@ window.cargarHistorialNumeros = async function() {
             queryTickets = queryTickets.in('banca_id', idsPermitidos.length > 0 ? idsPermitidos : ['-1']);
         }
 
-        const [{ data: ticketsData }, { data: sorteosCatalogo }] = await Promise.all([
+        const [{ data: ticketsData, error: errTickets }, { data: sorteosCatalogo }] = await Promise.all([
             queryTickets,
             supabase.from('sorteos').select('id, nombre')
         ]);
 
-        const mapaTickets = new Map((ticketsData || []).map(t => [String(t.id), t]));
+        if (errTickets) throw errTickets;
+
+        const ticketsActivos = (ticketsData || []).filter(t => {
+            const est = String(t.estatus || t.estado || '').toLowerCase();
+            return est !== 'cancelado' && est !== 'anulado';
+        });
+
         const mapaSorteosId = new Map((sorteosCatalogo || []).map(s => [String(s.id), String(s.nombre).toUpperCase()]));
-        const idsTicketsPermitidos = new Set((ticketsData || []).map(t => String(t.id)));
+        const idsTicketsActivos = ticketsActivos.map(t => t.id);
 
-        const { data: jugadasData, error: errJugadas } = await supabase
-            .from('jugadas')
-            .select('sorteo_id, sorteo_nombre, tipo, numero, monto, estatus, estado, ticket_id')
-            .gte('created_at', startOfDay)
-            .lte('created_at', endOfDay);
+        // Intentar leer jugadas de la tabla relacional (si RLS lo permite)
+        let jugadasDB = [];
+        if (idsTicketsActivos.length > 0) {
+            try {
+                const { data } = await supabase
+                    .from('jugadas')
+                    .select('sorteo_id, sorteo_nombre, tipo, numero, monto, estatus, estado, ticket_id')
+                    .in('ticket_id', idsTicketsActivos);
+                if (Array.isArray(data)) jugadasDB = data;
+            } catch (e) {}
+        }
 
-        if (errJugadas) throw errJugadas;
+        const jugadasPorTicket = {};
+        jugadasDB.forEach(j => {
+            const tid = String(j.ticket_id);
+            if (!jugadasPorTicket[tid]) jugadasPorTicket[tid] = [];
+            jugadasPorTicket[tid].push(j);
+        });
 
-        const jugadasPermitidas = (jugadasData || []).filter(j => idsTicketsPermitidos.has(String(j.ticket_id)));
         const acumuladoVentas = {};
 
-        jugadasPermitidas.forEach(j => {
-            if (String(j.estatus || j.estado).toLowerCase() === 'cancelado') return;
+        ticketsActivos.forEach(ticketPadre => {
+            const jugadasDeEsteTicket = extraerJugadasTicketNumeros(ticketPadre, jugadasPorTicket[String(ticketPadre.id)] || []);
 
-            const ticketPadre = mapaTickets.get(String(j.ticket_id));
-            const nombreResuelto =
-                (j.sorteo_nombre && j.sorteo_nombre.toUpperCase() !== 'GENERAL' ? j.sorteo_nombre : null) ||
-                mapaSorteosId.get(String(j.sorteo_id)) ||
-                (ticketPadre && ticketPadre.sorteo_nombre) ||
-                mapaSorteosId.get(String(ticketPadre?.sorteo_id)) ||
-                'SIN SORTEO';
+            jugadasDeEsteTicket.forEach(j => {
+                if (['cancelado', 'anulado'].includes(String(j.estatus || j.estado || '').toLowerCase())) return;
 
-            const sorteoNombre = String(nombreResuelto).trim().toUpperCase();
-            const tipoJ = String(j.tipo || 'chance').toLowerCase();
-            let numJ = String(j.numero || '').trim();
-            const montoJ = parseFloat(j.monto || 0);
+                const sorteoCandidato = j.sorteo_nombre || j.sorteo || j.nombre_sorteo || j.loteria;
+                const nombreResuelto =
+                    (sorteoCandidato && String(sorteoCandidato).toUpperCase() !== 'GENERAL' ? sorteoCandidato : null) ||
+                    mapaSorteosId.get(String(j.sorteo_id)) ||
+                    (ticketPadre && ticketPadre.sorteo_nombre) ||
+                    mapaSorteosId.get(String(ticketPadre?.sorteo_id)) ||
+                    'SIN SORTEO';
 
-            if (tipoJ === 'pale' && numJ.length === 4) {
-                numJ = [numJ.substring(0, 2), numJ.substring(2, 4)].sort().join('');
-            }
+                const sorteoNombre = String(nombreResuelto).replace(/[\[\]{}"]/g, '').trim().toUpperCase();
+                let numJ = String(j.numero || j.num1 || j.num || j.jugada || '').trim();
+                const montoJ = parseFloat(j.monto || j.valor || j.amount || 0);
 
-            // APLICAR TODOS LOS FILTROS
-            if (loteriaFiltro !== 'TODAS' && !sorteoNombre.includes(loteriaFiltro)) return;
-            if (tipoFiltro !== 'todos' && tipoJ !== tipoFiltro) return;
-            
-            // 🔍 FILTRAR POR NÚMERO BUSCADO
-            if (busquedaFiltro && !numJ.includes(busquedaFiltro)) return;
+                // Determinar tipo de jugada (soporta registros sin campo 'tipo')
+                let tipoJ = String(j.tipo || '').toLowerCase().trim();
+                if (!tipoJ) {
+                    const esLNB = sorteoNombre.includes('LNB') || sorteoNombre.includes('DOMINICAL') || sorteoNombre.includes('MIERCOLITO') || sorteoNombre.includes('GORDITO');
+                    tipoJ = numJ.length === 2 ? (esLNB ? 'chance' : 'directo') : (esLNB ? 'billete' : 'pale');
+                }
 
-            const clave = `${sorteoNombre}_${tipoJ}_${numJ}`;
-            if (!acumuladoVentas[clave]) {
-                acumuladoVentas[clave] = { loteria: sorteoNombre, tipo: tipoJ, numero: numJ, totalVendido: 0 };
-            }
-            acumuladoVentas[clave].totalVendido += montoJ;
+                if (tipoJ === 'pale' && numJ.length === 4) {
+                    numJ = [numJ.substring(0, 2), numJ.substring(2, 4)].sort().join('');
+                }
+
+                // APLICAR TODOS LOS FILTROS
+                if (loteriaFiltro !== 'TODAS' && !sorteoNombre.includes(loteriaFiltro)) return;
+                if (tipoFiltro !== 'todos' && tipoJ !== tipoFiltro) return;
+                
+                // 🔍 FILTRAR POR NÚMERO BUSCADO
+                if (busquedaFiltro && !numJ.includes(busquedaFiltro)) return;
+
+                const clave = `${sorteoNombre}_${tipoJ}_${numJ}`;
+                if (!acumuladoVentas[clave]) {
+                    acumuladoVentas[clave] = { loteria: sorteoNombre, tipo: tipoJ, numero: numJ, totalVendido: 0 };
+                }
+                acumuladoVentas[clave].totalVendido += montoJ;
+            });
         });
 
         const listaResultados = Object.values(acumuladoVentas).sort((a, b) => b.totalVendido - a.totalVendido);

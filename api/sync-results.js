@@ -56,25 +56,33 @@ function getInfoFechaPanama() {
 }
 
 // =========================================================================
-// MAPEO ESCALABLE DE ANGUILLA (Hora Panamá -> Hora Oficial Anguilla / RD +1h)
-// Hoy usas 12PM (1PM RD), 5PM (6PM RD) y 8PM (9PM RD), pero soporta todos
-// los horarios automáticamente cuando los actives en la tabla `sorteos`.
+// MAPEO DIRECTO DE ANGUILLA (Coincide con la etiqueta oficial del portal)
+// ANGUILLA 10AM -> 10AM | ANGUILLA 11AM -> 11AM | ANGUILLA 12PM -> 12PM
+// ANGUILLA 1PM  -> 1PM  | ANGUILLA 5PM  -> 5PM  | ANGUILLA 6PM  -> 6PM
+// ANGUILLA 8PM  -> 8PM  | ANGUILLA 9PM  -> 9PM
 // =========================================================================
 function detectarTurnoAnguilla(sorteo) {
     const n = normalizar(sorteo.nombre);
-    const hc = String(sorteo.hora_cierre || '');
 
-    // 1. Si el nombre ya indica la hora de Anguilla o Panamá:
-    // Panamá 9AM = Anguilla 10AM | Panamá 10AM = Anguilla 11AM | Panamá 11AM = Anguilla 12PM
-    // Panamá 12PM = Anguilla 1PM | Panamá 5PM = Anguilla 6PM   | Panamá 8PM = Anguilla 9PM
-    if (/\b9\s*(?:AM|:00)?\b/.test(n) || hc.startsWith('08:5') || hc.startsWith('09:')) return '10AM';
-    if (/\b10\s*(?:AM|:00)?\b/.test(n) || hc.startsWith('09:5') || hc.startsWith('10:')) return '11AM';
-    if (/\b11\s*(?:AM|:00)?\b/.test(n) || hc.startsWith('10:5') || hc.startsWith('11:')) return '12PM';
-    if (/\b12\s*(?:PM|MD|:00)?\b|\b1\s*PM\b|MEDIODIA|\bDIA\b/.test(n) || hc.startsWith('11:5') || hc.startsWith('12:')) return '1PM';
-    if (/\b4\s*PM\b/.test(n) || hc.startsWith('15:5') || hc.startsWith('16:')) return '5PM';
-    if (/\b5\s*PM\b|\b6\s*PM\b|TARDE/.test(n) || hc.startsWith('16:5') || hc.startsWith('17:')) return '6PM';
-    if (/\b7\s*PM\b/.test(n) || hc.startsWith('18:5') || hc.startsWith('19:')) return '8PM';
-    if (/\b8\s*PM\b|\b9\s*PM\b|NOCHE/.test(n) || hc.startsWith('19:5') || hc.startsWith('20:')) return '9PM';
+    if (/\b10\s*(?:AM|:00)?\b/.test(n)) return '10AM';
+    if (/\b11\s*(?:AM|:00)?\b/.test(n)) return '11AM';
+    if (/\b12\s*(?:PM|MD|:00)?\b|MEDIODIA|\bDIA\b/.test(n)) return '12PM';
+    if (/\b1\s*(?:PM|:00)?\b/.test(n)) return '1PM';
+    if (/\b5\s*(?:PM|:00)?\b/.test(n)) return '5PM';
+    if (/\b6\s*(?:PM|:00)?\b|TARDE/.test(n)) return '6PM';
+    if (/\b8\s*(?:PM|:00)?\b/.test(n)) return '8PM';
+    if (/\b9\s*(?:PM|:00)?\b|NOCHE/.test(n)) return '9PM';
+
+    // Respaldo por hora_cierre en Panamá (+1h para hora oficial Anguilla/RD)
+    const hc = String(sorteo.hora_cierre || '');
+    if (hc.startsWith('08:5') || hc.startsWith('09:')) return '10AM';
+    if (hc.startsWith('09:5') || hc.startsWith('10:')) return '11AM';
+    if (hc.startsWith('10:5') || hc.startsWith('11:')) return '12PM';
+    if (hc.startsWith('11:5') || hc.startsWith('12:')) return '1PM';
+    if (hc.startsWith('15:5') || hc.startsWith('16:')) return '5PM';
+    if (hc.startsWith('16:5') || hc.startsWith('17:')) return '6PM';
+    if (hc.startsWith('18:5') || hc.startsWith('19:')) return '8PM';
+    if (hc.startsWith('19:5') || hc.startsWith('20:')) return '9PM';
     return null;
 }
 
@@ -87,8 +95,6 @@ function detectarTurnoTica(sorteo) {
     return null;
 }
 
-// Mapeo Panamá -> Hora Oficial Nicaragua (-1h respecto a Panamá)
-// Nica 12PM (Panamá) = 11:00 AM NI | Nica 4PM = 3:00 PM NI | Nica 7PM = 6:00 PM NI | Nica 10PM = 9:00 PM NI
 function detectarTurnoNica(sorteo) {
     const n = normalizar(sorteo.nombre);
     const hc = String(sorteo.hora_cierre || '');
@@ -122,14 +128,14 @@ function yaPasoHoraRealSorteo(sorteo, infoFecha) {
         const turno = detectarTurnoAnguilla(sorteo);
         if (infoFecha.fechaRDISO > infoFecha.fechaISO) return true;
         const horasRD = {
-            '10AM': '10:08:00',
-            '11AM': '11:08:00',
-            '12PM': '12:08:00',
-            '1PM':  '13:08:00',
-            '5PM':  '17:08:00',
-            '6PM':  '18:08:00',
-            '8PM':  '20:08:00',
-            '9PM':  '21:08:00'
+            '10AM': '10:06:00',
+            '11AM': '11:06:00',
+            '12PM': '12:06:00',
+            '1PM':  '13:06:00',
+            '5PM':  '17:06:00',
+            '6PM':  '18:06:00',
+            '8PM':  '20:06:00',
+            '9PM':  '21:06:00'
         };
         if (turno && horasRD[turno]) return infoFecha.horaRD24 >= horasRD[turno];
     }
@@ -156,7 +162,7 @@ function yaPasoHoraRealSorteo(sorteo, infoFecha) {
 }
 
 // =========================================================================
-// 🔥 EXTRACTOR DETERMINÍSTICO AISLADO PARA ANGUILLA (SIN CRUCE ENTRE HORAS)
+// 🔥 EXTRACTOR DETERMINÍSTICO AISLADO PARA ANGUILLA (POR BLOQUE DE HORA)
 // =========================================================================
 function extraerAnguillaDirecto(textoFuentes, infoFecha) {
     const resultadosAnguilla = {};
@@ -168,44 +174,47 @@ function extraerAnguillaDirecto(textoFuentes, infoFecha) {
         `${infoFecha.dia}/${infoFecha.mes}`,
         `${infoFecha.diaNum}-${infoFecha.mes}`,
         `${infoFecha.diaNum}/${infoFecha.mes}`,
-        infoFecha.fechaISO
+        `${infoFecha.diaRD}-${infoFecha.mesRD}`,
+        `${infoFecha.diaRD}/${infoFecha.mesRD}`,
+        infoFecha.fechaISO,
+        infoFecha.fechaRDISO
     ];
 
     const configuracionTurnos = [
-        { clave: '10AM', etiquetas: ['ANGUILLA 10:00 AM', 'ANGUILLA 10 AM', 'ANGUILLA 10:00', 'ANGUILA 10:00 AM', 'ANGUILA 10 AM'] },
-        { clave: '11AM', etiquetas: ['ANGUILLA 11:00 AM', 'ANGUILLA 11 AM', 'ANGUILLA 11:00', 'ANGUILA 11:00 AM', 'ANGUILA 11 AM'] },
-        { clave: '12PM', etiquetas: ['ANGUILLA 12:00 PM', 'ANGUILLA 12 PM', 'ANGUILLA 12:00', 'ANGUILA 12:00 PM', 'ANGUILA 12 PM'] },
-        { clave: '1PM',  etiquetas: ['ANGUILLA 1:00 PM', 'ANGUILLA 13:00', 'ANGUILLA 1 PM', 'ANGUILA 1:00 PM', 'ANGUILA 1 PM'] },
-        { clave: '5PM',  etiquetas: ['ANGUILLA 5:00 PM', 'ANGUILLA 17:00', 'ANGUILLA 5 PM', 'ANGUILA 5:00 PM', 'ANGUILA 5 PM'] },
-        { clave: '6PM',  etiquetas: ['ANGUILLA 6:00 PM', 'ANGUILLA 18:00', 'ANGUILLA 6 PM', 'ANGUILA 6:00 PM', 'ANGUILA 6 PM'] },
-        { clave: '8PM',  etiquetas: ['ANGUILLA 8:00 PM', 'ANGUILLA 20:00', 'ANGUILLA 8 PM', 'ANGUILA 8:00 PM', 'ANGUILA 8 PM'] },
-        { clave: '9PM',  etiquetas: ['ANGUILLA 9:00 PM', 'ANGUILLA 21:00', 'ANGUILLA 9 PM', 'ANGUILA 9:00 PM', 'ANGUILA 9 PM'] }
+        { clave: '10AM', rxEtq: /\bANGUIL+A\s+10(?::00)?\s*AM\b/g },
+        { clave: '11AM', rxEtq: /\bANGUIL+A\s+11(?::00)?\s*AM\b/g },
+        { clave: '12PM', rxEtq: /\bANGUIL+A\s+12(?::00)?\s*PM\b/g },
+        { clave: '1PM',  rxEtq: /\bANGUIL+A\s+(?:1(?::00)?\s*PM|13:00)\b/g },
+        { clave: '5PM',  rxEtq: /\bANGUIL+A\s+(?:5(?::00)?\s*PM|17:00)\b/g },
+        { clave: '6PM',  rxEtq: /\bANGUIL+A\s+(?:6(?::00)?\s*PM|18:00)\b/g },
+        { clave: '8PM',  rxEtq: /\bANGUIL+A\s+(?:8(?::00)?\s*PM|20:00)\b/g },
+        { clave: '9PM',  rxEtq: /\bANGUIL+A\s+(?:9(?::00)?\s*PM|21:00)\b/g }
     ];
 
+    // Regex que detecta cualquier cabecera de otro sorteo Anguilla para cortar el bloque
+    const rxSiguienteCabecera = /\bANGUIL+A\s+(?:10|11|12|1|5|6|8|9|13|17|18|20|21)(?::00)?\s*(?:AM|PM)?\b/;
+
     for (const turno of configuracionTurnos) {
-        for (const etq of turno.etiquetas) {
-            let idx = textoUp.indexOf(etq);
-            while (idx !== -1) {
-                // Cortar la ventana EXACTAMENTE donde empieza la siguiente etiqueta ANGUILLA/ANGUILA
-                // para evitar que 6:00 PM invada los números de 5:00 PM o 1:00 PM
-                const resto = textoUp.slice(idx + etq.length, idx + etq.length + 140);
-                const corteSiguiente = resto.search(/\bANGUIL+A\b/);
-                const ventana = corteSiguiente !== -1 ? resto.slice(0, corteSiguiente) : resto;
+        let match;
+        while ((match = turno.rxEtq.exec(textoUp)) !== null) {
+            const inicio = match.index + match[0].length;
+            const resto = textoUp.slice(inicio, inicio + 130);
+            const corteSiguiente = resto.search(rxSiguienteCabecera);
+            const ventana = corteSiguiente !== -1 ? resto.slice(0, corteSiguiente) : resto;
 
-                if (fechasValidasHoy.some(f => ventana.includes(f))) {
-                    const sinFechaNiHora = ventana
-                        .replace(new RegExp(`\\b0?${infoFecha.diaNum}[-/]${infoFecha.mes}(?:[-/]${infoFecha.anio})?\\b`, 'g'), ' ')
-                        .replace(/\b\d{1,2}:\d{2}\s*(?:AM|PM)?\b/g, ' ');
+            // Exigir que la fecha de hoy esté dentro de ESTE bloque exacto (si dice ayer, se descarta)
+            if (fechasValidasHoy.some(f => ventana.includes(f))) {
+                const sinFechaNiHora = ventana
+                    .replace(/\b\d{4}[-/]\d{2}[-/]\d{2}\b/g, ' ')
+                    .replace(/\b\d{1,2}[-/]\d{2}(?:[-/]\d{2,4})?\b/g, ' ')
+                    .replace(/\b\d{1,2}:\d{2}\s*(?:AM|PM)?\b/g, ' ');
 
-                    const bolas = [...sinFechaNiHora.matchAll(/(?<!\d)(\d{2})(?!\d)/g)].map(m => m[1]);
-                    if (bolas.length >= 3) {
-                        resultadosAnguilla[turno.clave] = { p1: bolas[0], p2: bolas[1], p3: bolas[2] };
-                        break;
-                    }
+                const bolas = [...sinFechaNiHora.matchAll(/(?<!\d)(\d{2})(?!\d)/g)].map(m => m[1]);
+                if (bolas.length >= 3) {
+                    resultadosAnguilla[turno.clave] = { p1: bolas[0], p2: bolas[1], p3: bolas[2] };
+                    break;
                 }
-                idx = textoUp.indexOf(etq, idx + etq.length);
             }
-            if (resultadosAnguilla[turno.clave]) break;
         }
     }
 
@@ -279,9 +288,7 @@ function extraerNicaDirecto(textoFuentesNica, infoFecha) {
     ];
 
     for (const t of turnosNica) {
-        // Buscar La Diaria de ese turno exacto (ignora multi-x)
         const rxDiaria = new RegExp(`(?:LA\\s+DIARIA|DIARIA)[^0-9A-Z]{0,25}${t.rxHora}[^0-9]{0,50}?(\\d{2})(?!\\d)`, 'i');
-        // Buscar Premia 2 de ese MISMO turno exacto (2 bolas de 2 dígitos)
         const rxPremia2 = new RegExp(`PREMIA\\s*2[^0-9A-Z]{0,25}${t.rxHora}[^0-9]{0,50}?(\\d{2})[^0-9]{1,15}(\\d{2})(?!\\d)`, 'i');
 
         const mDiaria = textoUp.match(rxDiaria);
@@ -350,13 +357,15 @@ Hora actual Panamá: ${infoFecha.hora24}, Hora RD/Anguilla: ${infoFecha.horaRD24
 REGLAS ESTRICTAS DE EXTRACCIÓN (PROHIBIDO INVENTAR O CRUZAR HORARIOS):
 1. Verifica SIEMPRE que los números correspondan al día ${infoFecha.dia}-${infoFecha.mes} (${infoFecha.fechaISO}). Si el sorteo de hoy aún no sale y en la página solo figura el de ayer, devuelve null en p1, p2 y p3.
 2. MAPEO EXACTO POR PAÍS Y TURNO HORARIO:
-   - **ANGUILLA** — Lee CONECTATE_ANGUILLA_MD y ENLOTERIA_ANGUILLA_MD (Anguilla va +1h respecto a Panamá y tiene sorteos cada hora; toma EXCLUSIVAMENTE la hora oficial correspondiente):
-     * "ANGUILLA 9AM" / "10AM" -> EXCLUSIVAMENTE **Anguilla 10:00 AM**.
-     * "ANGUILLA 10AM" / "11AM" -> EXCLUSIVAMENTE **Anguilla 11:00 AM**.
-     * "ANGUILLA 11AM" / "12PM" -> EXCLUSIVAMENTE **Anguilla 12:00 PM**.
-     * "ANGUILLA 12PM" / "1PM" -> EXCLUSIVAMENTE **Anguilla 1:00 PM**. PROHIBIDO tomar 12:00 PM o 2:00 PM.
-     * "ANGUILLA 5PM" / "6PM" -> EXCLUSIVAMENTE **Anguilla 6:00 PM**. PROHIBIDO tomar 5:00 PM o 1:00 PM.
-     * "ANGUILLA 8PM" / "9PM" -> EXCLUSIVAMENTE **Anguilla 9:00 PM**. PROHIBIDO tomar 8:00 PM o 6:00 PM.
+   - **ANGUILLA** — Lee CONECTATE_ANGUILLA_MD y ENLOTERIA_ANGUILLA_MD (toma EXCLUSIVAMENTE la etiqueta horaria exacta que indica el nombre del sorteo):
+     * "ANGUILLA 10AM" -> EXCLUSIVAMENTE **Anguilla 10:00 AM**.
+     * "ANGUILLA 11AM" -> EXCLUSIVAMENTE **Anguilla 11:00 AM**.
+     * "ANGUILLA 12PM" -> EXCLUSIVAMENTE **Anguilla 12:00 PM**. PROHIBIDO tomar 1:00 PM o 11:00 AM.
+     * "ANGUILLA 1PM"  -> EXCLUSIVAMENTE **Anguilla 1:00 PM**.
+     * "ANGUILLA 5PM"  -> EXCLUSIVAMENTE **Anguilla 5:00 PM**.
+     * "ANGUILLA 6PM"  -> EXCLUSIVAMENTE **Anguilla 6:00 PM**.
+     * "ANGUILLA 8PM"  -> EXCLUSIVAMENTE **Anguilla 8:00 PM**.
+     * "ANGUILLA 9PM"  -> EXCLUSIVAMENTE **Anguilla 9:00 PM**.
    - **TICA (Costa Rica)** — Lee EXCLUSIVAMENTE LOTERIAS_CR o LOTERIAS_CR_MD:
      * "TICA DIA 2PM" / "TICA 2:30PM" / "TICA 12PM" -> sorteo **MEDIODÍA** (~12:55 PM CR).
      * "TICA TARDE 5:30PM" / "TICA TARDE" -> sorteo **TARDE** (~4:30 PM CR).
@@ -466,7 +475,6 @@ export default async function handler(req, res) {
             return /\bLNB\b|NACIONAL|DOMINICAL|MIERCOL|GORDITO|ZODIACO|PANAMA/.test(n);
         };
 
-        // Solo procesar sorteos activos que aún no estén completos y cuya hora real ya pasó
         const pendientes = sorteos.filter(s => {
             const est = normalizar(s.estatus || s.estado || 'ACTIVO');
             if (est === 'INACTIVO' || est === 'DESACTIVADO') return false;

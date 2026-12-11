@@ -169,10 +169,16 @@ window.cargarResumenBalances = async function() {
         }
 
         const { data: ticketsData } = await queryTickets;
-        const { data: pagosBD } = await window.supabase.from('pagos_bancas').select('*');
+
+        let queryPagos = window.supabase.from('pagos_bancas').select('*');
+        if (inquilinoId && inquilinoId !== 'null' && inquilinoId !== 'undefined' && inquilinoId.trim() !== '') {
+            queryPagos = queryPagos.eq('inquilino_id', inquilinoId);
+        } else {
+            queryPagos = queryPagos.is('inquilino_id', null);
+        }
+        const { data: pagosBD } = await queryPagos;
         estadoBalances.pagosLocales = pagosBD || [];
 
-        // Consultar gastos operativos para descontar los asignados a cada banca
         let queryGastos = window.supabase.from('gastos').select('*');
         if (inquilinoId && inquilinoId !== 'null' && inquilinoId !== 'undefined' && inquilinoId.trim() !== '') {
             queryGastos = queryGastos.eq('inquilino_id', inquilinoId);
@@ -193,7 +199,7 @@ window.cargarResumenBalances = async function() {
             const ticketsVendedor = (tickets || []).filter(t => String(t.banca_id) === String(b.id) && String(t.estatus || t.estado).toLowerCase() !== 'cancelado' && String(t.estatus || t.estado).toLowerCase() !== 'anulado');
             
             let ventas = 0; let premios = 0; let comisiones = 0;
-            const comisionPct = parseFloat(b.comision || 10) / 100;
+            const comisionPct = parseFloat(b.comision ?? 10) / 100;
 
             ticketsVendedor.forEach(t => {
                 const ventaT = parseFloat(t.monto_total || t.monto || 0);
@@ -216,8 +222,8 @@ window.cargarResumenBalances = async function() {
                 .reduce((acc, g) => acc + parseFloat(g.monto || 0), 0);
 
             const pagosVendedor = estadoBalances.pagosLocales.filter(p => String(p.banca_id) === String(b.id));
-            const totIngresos = pagosVendedor.filter(p => p.tipo === 'ingreso').reduce((acc, p) => acc + parseFloat(p.monto), 0);
-            const totEgresos = pagosVendedor.filter(p => p.tipo === 'egreso').reduce((acc, p) => acc + parseFloat(p.monto), 0);
+            const totIngresos = pagosVendedor.filter(p => String(p.tipo).toLowerCase() === 'ingreso').reduce((acc, p) => acc + parseFloat(p.monto || 0), 0);
+            const totEgresos = pagosVendedor.filter(p => String(p.tipo).toLowerCase() === 'egreso').reduce((acc, p) => acc + parseFloat(p.monto || 0), 0);
 
             const resultadoNeto = ventas - premios - comisiones - gastosVendedor;
             let balanceFinal = resultadoNeto - totIngresos + totEgresos; 
@@ -294,7 +300,7 @@ window.generarDetalleCuadre = async function() {
     }
 
     estadoBalances.vendedorActual = vendedor;
-    const comisionPct = parseFloat(vendedor?.comision || 10) / 100;
+    const comisionPct = parseFloat(vendedor?.comision ?? 10) / 100;
 
     const nombreVendedorDisplay = vendedor.nombre_banca || vendedor.vendedor_nombre || vendedor.name || `Banca ${bancaId}`;
     document.getElementById('cuadre-nombre-vendedor').textContent = nombreVendedorDisplay;
@@ -304,11 +310,13 @@ window.generarDetalleCuadre = async function() {
     tbodyVentas.innerHTML = '<tr><td colspan="5" class="text-center py-4"><i class="fa-solid fa-spinner fa-spin text-emerald-400"></i></td></tr>';
 
     try {
+        const inquilinoId = localStorage.getItem('inquilino_id');
+
         const { data: tickets } = await window.supabase.from('tickets')
             .select('*')
             .eq('banca_id', bancaId)
-            .gte('created_at', `${fDesde}T00:00:00`)
-            .lte('created_at', `${fHasta}T23:59:59`);
+            .gte('fecha', fDesde)
+            .lte('fecha', fHasta);
 
         let htmlVentas = '';
         let totVentas = 0; let totPremios = 0; let totComision = 0;
@@ -318,10 +326,9 @@ window.generarDetalleCuadre = async function() {
             const estatus = String(t.estatus || t.estado || '').toLowerCase();
             if (estatus === 'cancelado' || estatus === 'anulado') return;
             
-            const rawDate = t.created_at || t.createdAt;
-            if (!rawDate) return; 
+            const dia = t.fecha || (t.created_at ? new Date(t.created_at).toLocaleDateString('en-CA', { timeZone: 'America/Panama' }) : null);
+            if (!dia) return; 
 
-            const dia = rawDate.split('T')[0];
             if (!agrupadoDias[dia]) agrupadoDias[dia] = { ventas: 0, premios: 0, comision: 0 };
             
             const venta = parseFloat(t.monto_total || t.monto || t.total || 0);
@@ -363,7 +370,6 @@ window.generarDetalleCuadre = async function() {
         });
         tbodyVentas.innerHTML = htmlVentas || '<tr><td colspan="5" class="text-center py-4 text-slate-500">No hay ventas en este rango.</td></tr>';
 
-        // Consultar gastos asignados a esta banca en el rango de fechas
         let queryGastosBanca = window.supabase.from('gastos')
             .select('*')
             .eq('banca_id', String(bancaId));
@@ -373,16 +379,22 @@ window.generarDetalleCuadre = async function() {
         const { data: gastosBanca } = await queryGastosBanca;
         const totGastos = (gastosBanca || []).reduce((acc, g) => acc + parseFloat(g.monto || 0), 0);
 
-        const { data: pagosBD } = await window.supabase.from('pagos_bancas').select('*');
+        let queryPagosDetalle = window.supabase.from('pagos_bancas').select('*').eq('banca_id', String(bancaId));
+        if (inquilinoId && inquilinoId !== 'null' && inquilinoId !== 'undefined' && inquilinoId.trim() !== '') {
+            queryPagosDetalle = queryPagosDetalle.eq('inquilino_id', inquilinoId);
+        } else {
+            queryPagosDetalle = queryPagosDetalle.is('inquilino_id', null);
+        }
+        const { data: pagosBD } = await queryPagosDetalle;
         estadoBalances.pagosLocales = pagosBD || [];
 
         const pagosVendedor = estadoBalances.pagosLocales.filter(p => String(p.banca_id) === String(bancaId));
-        const totIngresos = pagosVendedor.filter(p => p.tipo === 'ingreso').reduce((a, b) => a + parseFloat(b.monto), 0);
-        const totEgresos = pagosVendedor.filter(p => p.tipo === 'egreso').reduce((a, b) => a + parseFloat(b.monto), 0);
+        const totIngresos = pagosVendedor.filter(p => String(p.tipo).toLowerCase() === 'ingreso').reduce((a, b) => a + parseFloat(b.monto || 0), 0);
+        const totEgresos = pagosVendedor.filter(p => String(p.tipo).toLowerCase() === 'egreso').reduce((a, b) => a + parseFloat(b.monto || 0), 0);
 
         const tbodyPagos = document.getElementById('tabla-pagos-negativos');
         tbodyPagos.innerHTML = pagosVendedor.map(p => {
-            const esIngreso = p.tipo === 'ingreso';
+            const esIngreso = String(p.tipo).toLowerCase() === 'ingreso';
             const fechaDisplay = p.created_at ? new Date(p.created_at).toLocaleString('es-PA', { dateStyle: 'short', timeStyle: 'short' }) : 'Reciente';
             const tipoIcono = esIngreso ? '<i class="fa-solid fa-arrow-down text-emerald-400 mr-1" title="Banca Pagó a Casa"></i>' : '<i class="fa-solid fa-arrow-up text-rose-400 mr-1" title="Casa Pagó a Banca"></i>';
             return `
@@ -452,6 +464,7 @@ window.procesarPagoVendedor = async function(tipoMovimiento) {
     try {
         const sesion = JSON.parse(localStorage.getItem('usuario_sesion') || '{}');
         const responsable = sesion.nombre || sesion.username || sesion.email || 'Administrador';
+        const inquilinoId = localStorage.getItem('inquilino_id');
 
         const b = estadoBalances.vendedorActual;
         const nombreBancaReal = b.nombre_banca || b.vendedor_nombre || b.name || `Banca ${b.id}`;
@@ -464,6 +477,10 @@ window.procesarPagoVendedor = async function(tipoMovimiento) {
             responsable: responsable,
             fecha: fechaInput.trim() 
         };
+
+        if (inquilinoId && inquilinoId !== 'null' && inquilinoId !== 'undefined' && inquilinoId.trim() !== '') {
+            nuevoPago.inquilino_id = inquilinoId;
+        }
 
         const { error } = await window.supabase.from('pagos_bancas').insert([nuevoPago]);
         if (error) throw error;

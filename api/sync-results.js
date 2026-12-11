@@ -55,12 +55,6 @@ function getInfoFechaPanama() {
     };
 }
 
-// =========================================================================
-// MAPEO DIRECTO DE ANGUILLA (Coincide con la etiqueta oficial del portal)
-// ANGUILLA 10AM -> 10AM | ANGUILLA 11AM -> 11AM | ANGUILLA 12PM -> 12PM
-// ANGUILLA 1PM  -> 1PM  | ANGUILLA 5PM  -> 5PM  | ANGUILLA 6PM  -> 6PM
-// ANGUILLA 8PM  -> 8PM  | ANGUILLA 9PM  -> 9PM
-// =========================================================================
 function detectarTurnoAnguilla(sorteo) {
     const n = normalizar(sorteo.nombre);
 
@@ -73,7 +67,6 @@ function detectarTurnoAnguilla(sorteo) {
     if (/\b8\s*(?:PM|:00)?\b/.test(n)) return '8PM';
     if (/\b9\s*(?:PM|:00)?\b|NOCHE/.test(n)) return '9PM';
 
-    // Respaldo por hora_cierre en Panamá (+1h para hora oficial Anguilla/RD)
     const hc = String(sorteo.hora_cierre || '');
     if (hc.startsWith('08:5') || hc.startsWith('09:')) return '10AM';
     if (hc.startsWith('09:5') || hc.startsWith('10:')) return '11AM';
@@ -176,6 +169,8 @@ function extraerAnguillaDirecto(textoFuentes, infoFecha) {
         `${infoFecha.diaNum}/${infoFecha.mes}`,
         `${infoFecha.diaRD}-${infoFecha.mesRD}`,
         `${infoFecha.diaRD}/${infoFecha.mesRD}`,
+        `${infoFecha.diaNum} ${infoFecha.mesCorto}`,
+        `${infoFecha.dia} ${infoFecha.mesCorto}`,
         infoFecha.fechaISO,
         infoFecha.fechaRDISO
     ];
@@ -191,19 +186,29 @@ function extraerAnguillaDirecto(textoFuentes, infoFecha) {
         { clave: '9PM',  rxEtq: /\bANGUIL+A\s+(?:9(?::00)?\s*PM|21:00)\b/g }
     ];
 
-    // Regex que detecta cualquier cabecera de otro sorteo Anguilla para cortar el bloque
     const rxSiguienteCabecera = /\bANGUIL+A\s+(?:10|11|12|1|5|6|8|9|13|17|18|20|21)(?::00)?\s*(?:AM|PM)?\b/;
 
     for (const turno of configuracionTurnos) {
         let match;
         while ((match = turno.rxEtq.exec(textoUp)) !== null) {
             const inicio = match.index + match[0].length;
-            const resto = textoUp.slice(inicio, inicio + 130);
+            const previoTexto = textoUp.slice(Math.max(0, match.index - 110), match.index);
+            const resto = textoUp.slice(inicio, inicio + 140);
             const corteSiguiente = resto.search(rxSiguienteCabecera);
             const ventana = corteSiguiente !== -1 ? resto.slice(0, corteSiguiente) : resto;
 
-            // Exigir que la fecha de hoy esté dentro de ESTE bloque exacto (si dice ayer, se descarta)
-            if (fechasValidasHoy.some(f => ventana.includes(f))) {
+            // La fecha de hoy puede venir justo ANTES del título (ej: "11-12-2026 Anguilla 12:00 PM 45 12 89")
+            // o justo DESPUÉS del título (ej: "Anguilla 12:00 PM 11-12 45 12 89").
+            // Además, si dentro de ventana aparece explícitamente una fecha distinta de hoy (ayer), se descarta.
+            const contextoCompleto = `${previoTexto} ${ventana}`;
+            const tieneFechaHoy = fechasValidasHoy.some(f => contextoCompleto.includes(f));
+
+            const fechasEnVentana = [...ventana.matchAll(/\b(\d{1,2}[-/]\d{2})(?:[-/]\d{2,4})?\b/g)].map(m => m[1]);
+            const tieneFechaDeOtroDia = fechasEnVentana.length > 0 && !fechasEnVentana.some(f =>
+                fechasValidasHoy.some(fh => fh.startsWith(f))
+            );
+
+            if (tieneFechaHoy && !tieneFechaDeOtroDia) {
                 const sinFechaNiHora = ventana
                     .replace(/\b\d{4}[-/]\d{2}[-/]\d{2}\b/g, ' ')
                     .replace(/\b\d{1,2}[-/]\d{2}(?:[-/]\d{2,4})?\b/g, ' ')
@@ -357,7 +362,7 @@ Hora actual Panamá: ${infoFecha.hora24}, Hora RD/Anguilla: ${infoFecha.horaRD24
 REGLAS ESTRICTAS DE EXTRACCIÓN (PROHIBIDO INVENTAR O CRUZAR HORARIOS):
 1. Verifica SIEMPRE que los números correspondan al día ${infoFecha.dia}-${infoFecha.mes} (${infoFecha.fechaISO}). Si el sorteo de hoy aún no sale y en la página solo figura el de ayer, devuelve null en p1, p2 y p3.
 2. MAPEO EXACTO POR PAÍS Y TURNO HORARIO:
-   - **ANGUILLA** — Lee CONECTATE_ANGUILLA_MD y ENLOTERIA_ANGUILLA_MD (toma EXCLUSIVAMENTE la etiqueta horaria exacta que indica el nombre del sorteo):
+   - **ANGUILLA** — Lee CONECTATE_ANGUILLA_MD, ENLOTERIA_ANGUILLA_MD y ANGUILLA_DIRECTO (toma EXCLUSIVAMENTE la etiqueta horaria exacta que indica el nombre del sorteo):
      * "ANGUILLA 10AM" -> EXCLUSIVAMENTE **Anguilla 10:00 AM**.
      * "ANGUILLA 11AM" -> EXCLUSIVAMENTE **Anguilla 11:00 AM**.
      * "ANGUILLA 12PM" -> EXCLUSIVAMENTE **Anguilla 12:00 PM**. PROHIBIDO tomar 1:00 PM o 11:00 AM.
@@ -494,6 +499,8 @@ export default async function handler(req, res) {
 
         if (/ANGUILLA|ANGUILA/.test(nombresPend)) {
             tareasDescarga.push(
+                descargarFuente('CONECTATE_ANGUILLA_DIRECTO', 'https://www.conectate.com.do/loterias/anguilla'),
+                descargarFuente('ENLOTERIA_ANGUILLA_DIRECTO', 'https://enloteria.com/loteria-anguilla'),
                 descargarFuente('CONECTATE_ANGUILLA_MD', 'https://r.jina.ai/https://www.conectate.com.do/loterias/anguilla', 9000),
                 descargarFuente('ENLOTERIA_ANGUILLA_MD', 'https://r.jina.ai/https://enloteria.com/loteria-anguilla', 9000)
             );
@@ -534,21 +541,21 @@ export default async function handler(req, res) {
             diagnostico.push(`${f.nombre}: ${f.estado}`);
         }
 
-        // 1. Extracción determinística aislada para Anguilla
         const textoFuentesAnguilla = fuentes
-            .filter(f => ['CONECTATE_ANGUILLA_MD', 'ENLOTERIA_ANGUILLA_MD'].includes(f.nombre) && f.texto)
+            .filter(f => f.nombre.includes('ANGUILLA') && f.texto)
             .map(f => f.texto)
             .join('\n');
         const anguillaDirecto = extraerAnguillaDirecto(textoFuentesAnguilla, infoFecha);
+        if (Object.keys(anguillaDirecto).length > 0) {
+            diagnostico.push(`Anguilla directo: ${JSON.stringify(anguillaDirecto)}`);
+        }
 
-        // 2. Extracción determinística para Tica
         const textoFuentesCR = fuentes
             .filter(f => ['LOTERIAS_CR', 'LOTERIAS_CR_MD'].includes(f.nombre) && f.texto)
             .map(f => f.texto)
             .join('\n');
         const ticaDirecto = extraerTicaDirecto(textoFuentesCR, infoFecha);
 
-        // 3. Extracción determinística para Nica
         const textoFuentesNica = fuentes
             .filter(f => ['NUEVAYA_NICA_MD', 'LOTERIAS_NICA_MD', 'NACIONALLOTERIA_NI_MD', 'KINGARROBA_NI', 'LOTERIAS_CR_MD'].includes(f.nombre) && f.texto)
             .map(f => f.texto)

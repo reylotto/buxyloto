@@ -1,6 +1,6 @@
 // ==========================================================
 // MÓDULO EXCLUSIVO DE HISTORIAL Y ANULACIÓN DE TICKETS
-// VERSIÓN BLINDADA (Botones Separados, Búsqueda Segura y Respaldo JSON)
+// VERSIÓN BLINDADA (Inmutabilidad Post-Escrutinio y Respaldo JSON)
 // ==========================================================
 
 function extraerJugadasSegurasTicket(ticket, jugadasDB = []) {
@@ -20,6 +20,10 @@ function extraerJugadasSegurasTicket(ticket, jugadasDB = []) {
     return Array.isArray(raw) ? raw : [];
 }
 
+function getFechaPanamaHoy() {
+    return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Panama' });
+}
+
 export async function cargarHistorialTicketsCentral() {
     const tbody = document.getElementById('tabla-historial-tickets') || 
                   document.getElementById('tickets-table-body') ||
@@ -33,17 +37,16 @@ export async function cargarHistorialTicketsCentral() {
 
         tbody.innerHTML = `<tr><td colspan="8" class="text-center p-4 text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i> Cargando historial...</td></tr>`;
 
-        const hoy = new Date();
-        const fechaHoyStr = hoy.toISOString().split('T')[0];
+        const fechaDesde = document.getElementById('filtro-fecha-desde')?.value || getFechaPanamaHoy();
+        const fechaHasta = document.getElementById('filtro-fecha-hasta')?.value || fechaDesde;
 
-        // 🚨 FILTRO ESTRICTO DE BASE DE DATOS
         const sesion = JSON.parse(localStorage.getItem('usuario_sesion') || '{}');
         const rol = String(sesion.rol || '').toLowerCase();
-        let query = supabase.from('tickets').select('*, sorteos(nombre)')
-            .gte('created_at', `${fechaHoyStr}T00:00:00.000Z`)
-            .lte('created_at', `${fechaHoyStr}T23:59:59.999Z`);
 
-        // 🔥 FILTRO MAESTRO DE INQUILINOS ESTRICTO (MULTI-TENANT - HISTORIAL)
+        let query = supabase.from('tickets').select('*, sorteos(nombre, hora_cierre, estatus, estado)')
+            .gte('created_at', `${fechaDesde}T00:00:00-05:00`)
+            .lte('created_at', `${fechaHasta}T23:59:59-05:00`);
+
         const inquilinoId = localStorage.getItem('inquilino_id');
         if (inquilinoId && inquilinoId !== 'null' && inquilinoId !== 'undefined' && String(inquilinoId).trim() !== '') {
             query = query.eq('inquilino_id', inquilinoId);
@@ -63,36 +66,53 @@ export async function cargarHistorialTicketsCentral() {
             query = query.in('banca_id', idsPermitidos.length > 0 ? idsPermitidos : ['-1']);
         }
 
-        const { data: tickets, error } = await query.order('created_at', { ascending: false });
+        const [{ data: tickets, error }, { data: resultadosHoy }] = await Promise.all([
+            query.order('created_at', { ascending: false }),
+            supabase.from('resultados').select('sorteo_id, fecha, p1, primero').gte('fecha', fechaDesde).lte('fecha', fechaHasta)
+        ]);
 
         if (error) throw error;
         tbody.innerHTML = '';
 
         if (!tickets || tickets.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="8" class="text-center p-4 text-slate-400">No hay tickets registrados hoy.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8" class="text-center p-4 text-slate-400">No hay tickets registrados en este rango.</td></tr>';
             return;
         }
+
+        // Mapa de sorteos que ya tienen resultado publicado por fecha
+        const sorteosConResultado = new Set(
+            (resultadosHoy || [])
+                .filter(r => r.p1 || r.primero)
+                .map(r => `${r.sorteo_id}_${r.fecha}`)
+        );
 
         tickets.forEach(t => {
             const tr = document.createElement('tr');
             tr.className = 'hover:bg-slate-800/50 border-b border-slate-700/50 text-xs text-center';
 
             const codigoRef = t.codigo || t.codigo_ticket || t.folio || t.id;
-            const fecha = t.created_at ? new Date(t.created_at).toLocaleString() : '--';
+            const fecha = t.created_at ? new Date(t.created_at).toLocaleString('es-PA', { timeZone: 'America/Panama' }) : '--';
+            const fechaTicketISO = t.fecha || (t.created_at ? new Date(t.created_at).toLocaleDateString('en-CA', { timeZone: 'America/Panama' }) : getFechaPanamaHoy());
             const listaJugadas = extraerJugadasSegurasTicket(t, []);
             const cantJugadas = listaJugadas.length > 0 ? `${listaJugadas.length} ap.` : (t.sorteos?.nombre || 'Varias');
             const bancaNom = t.banca_nombre || t.vendedor_nombre || 'Banca';
             const montoVenta = Number(t.total || t.monto_total || t.monto || 0).toFixed(2);
-            const montoPremio = Number(t.premio || t.monto_premio || 0).toFixed(2);
+            const montoPremioNum = Number(t.premio || t.monto_premio || 0);
+            const montoPremio = montoPremioNum.toFixed(2);
 
-            const estatus = String(t.estatus || t.estado || 'pendiente').toLowerCase();
+            const estatus = String(t.estatus || t.estado || 'pendiente').toLowerCase().trim();
+            const yaTieneResultado = sorteosConResultado.has(`${t.sorteo_id}_${fechaTicketISO}`);
+
             let badgeClass = 'bg-amber-500/10 text-amber-400 border-amber-500/20';
             let estatusText = 'PENDIENTE';
 
-            if (estatus === 'premiado' || estatus === 'ganador') {
+            if (estatus === 'pagado') {
+                badgeClass = 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20';
+                estatusText = `PAGADO ($${montoPremio})`;
+            } else if (estatus === 'premiado' || estatus === 'ganador' || montoPremioNum > 0) {
                 badgeClass = 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
-                estatusText = `PREMIADO ($${montoPremio})`;
-            } else if (estatus === 'no_premiado' || estatus === 'perdedor') {
+                estatusText = `PREMIADO`;
+            } else if (['no_premiado', 'perdedor', 'escrutado', 'finalizado'].includes(estatus)) {
                 badgeClass = 'bg-slate-500/10 text-slate-400 border-slate-500/20';
                 estatusText = 'NO PREMIADO';
             } else if (estatus === 'cancelado' || estatus === 'anulado') {
@@ -100,7 +120,8 @@ export async function cargarHistorialTicketsCentral() {
                 estatusText = 'CANCELADO';
             }
 
-            const esAnulable = (estatus === 'pendiente');
+            // Candado estricto: solo anulable si está pendiente, sin premio y sin resultado publicado
+            const esAnulable = (estatus === 'pendiente' && montoPremioNum === 0 && !yaTieneResultado);
 
             tr.innerHTML = `
                 <td class="p-3 font-mono font-bold text-cyan-400">${codigoRef}</td>
@@ -108,7 +129,7 @@ export async function cargarHistorialTicketsCentral() {
                 <td class="p-3 text-slate-300">${bancaNom}</td>
                 <td class="p-3 text-slate-300">${cantJugadas}</td>
                 <td class="p-3 font-mono font-bold text-emerald-400">$${montoVenta}</td>
-                <td class="p-3 font-mono font-bold text-white">$${montoPremio}</td>
+                <td class="p-3 font-mono font-bold ${montoPremioNum > 0 ? 'text-amber-400' : 'text-white'}">$${montoPremio}</td>
                 <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeClass}">${estatusText}</span></td>
                 <td class="p-3 flex justify-center items-center space-x-2">
                     <button onclick="window.verDesgloseDirecto('${t.id}')" title="Ver Desglose de Jugadas" 
@@ -123,7 +144,7 @@ export async function cargarHistorialTicketsCentral() {
                     <button onclick="window.cancelarTicketDefinitivo('${codigoRef}')" title="Anular Ticket" 
                             class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center transition-colors">
                         <i class="fa-solid fa-ban"></i>
-                    </button>` : '<span class="text-slate-500 bg-slate-800 w-8 h-8 rounded-lg flex items-center justify-center" title="No Anulable"><i class="fa-solid fa-lock"></i></span>'}
+                    </button>` : '<span class="text-slate-500 bg-slate-800 w-8 h-8 rounded-lg flex items-center justify-center" title="Ticket bloqueado (ya escrutado o cerrado)"><i class="fa-solid fa-lock"></i></span>'}
                 </td>
             `;
             tbody.appendChild(tr);
@@ -133,6 +154,8 @@ export async function cargarHistorialTicketsCentral() {
         console.error("❌ Error al cargar historial:", err);
     }
 }
+window.cargarHistorialTickets = cargarHistorialTicketsCentral;
+window.cargarHistorialTicketsCentral = cargarHistorialTicketsCentral;
 
 // ==========================================================
 // 🧠 CEREBRO DE ACCIONES (CON BÚSQUEDA UNIVERSAL Y RESPALDO JSON)
@@ -150,13 +173,11 @@ if (typeof window !== 'undefined') {
 
         if (!identificador) return null;
 
-        // 1. Buscar por ID numérico si aplica
         if (/^\d+$/.test(identificador)) {
             const { data } = await supabase.from('tickets').select('*').eq('id', parseInt(identificador, 10)).maybeSingle();
             if (data) return data;
         }
 
-        // 2. Buscar por codigo_ticket, codigo o folio
         const { data: porCodigo } = await supabase
             .from('tickets')
             .select('*')
@@ -174,7 +195,6 @@ if (typeof window !== 'undefined') {
             const ticket = await buscarTicketUniversal(supabase, ticketInput);
             if (!ticket) throw new Error("No se encontró el ticket.");
 
-            // Intentar cargar jugadas de la tabla relacional y respaldar con el JSON interno del ticket
             const { data: jugadasDB } = await supabase.from('jugadas').select('*').eq('ticket_id', ticket.id);
             const jugadasFinales = extraerJugadasSegurasTicket(ticket, jugadasDB || []);
 
@@ -210,19 +230,32 @@ if (typeof window !== 'undefined') {
         if (!confirm(`¿Está seguro de que desea CANCELAR el ticket "${ticketRef}"?`)) return;
         try {
             const supabase = window.supabaseClient || window.supabase;
+            const ticket = await buscarTicketUniversal(supabase, ticketRef);
+            if (!ticket) throw new Error("No se encontró el ticket.");
 
-            let queryVal = supabase.from('tickets').select('sorteo_id');
-            if (/^\d+$/.test(ticketRef)) queryVal = queryVal.eq('id', parseInt(ticketRef));
-            else queryVal = queryVal.eq('codigo_ticket', String(ticketRef).trim());
+            const estActual = String(ticket.estatus || ticket.estado || 'pendiente').toLowerCase();
+            if (estActual !== 'pendiente' || Number(ticket.premio || ticket.monto_premio || 0) > 0) {
+                throw new Error("SEGURIDAD FINANCIERA: Este ticket ya fue escrutado y no puede ser anulado.");
+            }
 
-            const { data: tData } = await queryVal.maybeSingle();
-            if (tData && tData.sorteo_id) {
-                const { data: sData } = await supabase.from('sorteos').select('hora_cierre, estatus, estado').eq('id', tData.sorteo_id).single();
+            if (ticket.sorteo_id) {
+                const fechaT = ticket.fecha || new Date(ticket.created_at).toLocaleDateString('en-CA', { timeZone: 'America/Panama' });
+                const [{ data: sData }, { data: rData }] = await Promise.all([
+                    supabase.from('sorteos').select('hora_cierre, estatus, estado').eq('id', ticket.sorteo_id).maybeSingle(),
+                    supabase.from('resultados').select('id, p1, primero').eq('sorteo_id', ticket.sorteo_id).eq('fecha', fechaT).maybeSingle()
+                ]);
+
+                if (rData && (rData.p1 || rData.primero)) {
+                    throw new Error("SEGURIDAD FINANCIERA: Este sorteo ya tiene resultados registrados; prohibido anular.");
+                }
+
                 if (sData) {
                     const estatus = String(sData.estatus || sData.estado || 'ACTIVO').toUpperCase();
                     if (estatus !== 'ACTIVO' && estatus !== 'ABIERTO') throw new Error("El sorteo ya no está activo.");
                     const ahoraStr = new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Panama', hour12: false });
-                    if (ahoraStr >= (sData.hora_cierre || '23:59:00')) throw new Error("Hora de cierre superada. Prohibido anular.");
+                    if (fechaT === getFechaPanamaHoy() && ahoraStr >= (sData.hora_cierre || '23:59:00')) {
+                        throw new Error("Hora de cierre superada. Prohibido anular.");
+                    }
                 }
             }
 
@@ -231,8 +264,12 @@ if (typeof window !== 'undefined') {
             if (data && data.success) {
                 alert(`✅ ${data.message}`);
                 cargarHistorialTicketsCentral();
-            } else { alert(`⚠️ ${data?.message || 'Error al cancelar'}`); }
-        } catch (err) { alert("❌ Error: " + err.message); }
+            } else {
+                alert(`⚠️ ${data?.message || 'Error al cancelar'}`);
+            }
+        } catch (err) {
+            alert("❌ Error: " + err.message);
+        }
     };
 
     window.verDesgloseDirecto = async function(ticketId) {
@@ -282,9 +319,11 @@ if (typeof window !== 'undefined') {
                 });
             }
 
-            let estadoReal = sumaPremioReal > 0 ? 'PREMIADO' : (ticket.estatus || ticket.estado || 'PENDIENTE').toUpperCase();
-            if (['CANCELADO', 'ANULADO'].includes((ticket.estatus || ticket.estado || '').toUpperCase())) {
-                estadoReal = (ticket.estatus || ticket.estado).toUpperCase();
+            const premioTicketTotal = Math.max(sumaPremioReal, parseFloat(ticket.premio || ticket.monto_premio || 0));
+            const estRaw = String(ticket.estatus || ticket.estado || 'PENDIENTE').toUpperCase();
+            let estadoReal = premioTicketTotal > 0 ? 'PREMIADO' : estRaw;
+            if (['ESCRUTADO', 'PERDEDOR', 'NO_PREMIADO'].includes(estRaw) && premioTicketTotal === 0) {
+                estadoReal = 'NO PREMIADO';
             }
 
             const modalPrevio = document.getElementById('modal-desglose-puro');
@@ -334,7 +373,7 @@ if (typeof window !== 'undefined') {
                             </div>
                             <div class="text-right">
                                 <span class="text-slate-400 text-[10px] uppercase font-bold">Total Premio:</span>
-                                <p class="text-amber-400 font-mono font-black text-lg">$${sumaPremioReal.toFixed(2)}</p>
+                                <p class="text-amber-400 font-mono font-black text-lg">$${premioTicketTotal.toFixed(2)}</p>
                             </div>
                         </div>
                     </div>

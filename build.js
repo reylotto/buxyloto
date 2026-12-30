@@ -9,14 +9,17 @@ if (fs.existsSync(distDir)) {
 }
 fs.mkdirSync(distDir);
 
-const itemsToCopy = ['index.html', 'landing.html', 'css', 'js', 'app_js', 'download'];
+const itemsToCopy = ['index.html', 'landing.html', 'css', 'js', 'app_js', 'download', 'img'];
 
 const obfuscatorOptions = {
   compact: true,
   controlFlowFlattening: false,
-  disableConsoleOutput: true,
+  deadCodeInjection: false,
+  debugProtection: false,
+  disableConsoleOutput: false,
   identifierNamesGenerator: 'hexadecimal',
   renameGlobals: false,
+  selfDefending: false,
   stringArray: true,
   stringArrayEncoding: ['base64'],
   stringArrayThreshold: 0.75

@@ -1,7 +1,7 @@
 // ==========================================================
 // MÓDULO DE GESTIÓN Y EXPORTACIÓN DE TICKETS (ticketManager.js)
 // Replicación exacta de Ticket POS Térmico (58mm / 80mm)
-// Soporte Completo para Múltiples Sorteos y Respaldo JSON
+// Soporte Completo para Múltiples Sorteos, Logo Base64 y Respaldo JSON
 // ==========================================================
 
 function cargarLibreria(url, globalVar) {
@@ -111,13 +111,15 @@ export async function renderizarPlantillaTicket(ticketData) {
     // 🌟 APLICAR PERSONALIZACIÓN DIRECTO DESDE SUPABASE POR INQUILINO
     let configTitulo = ticketData.titulo_empresa || 'BUXYLOTO POS';
     let configIcono = '☘️';
+    let configLogoBase64 = '';
+    let configLogoUrl = '';
     let configTelefono = '';
     let configPieRaw = 'REVISE SU TICKET\nSIN TICKET NO SE PAGA\nLNP 1ER 2500-2DO 700-3ER 300\nPALE 1000-1000-200\nTRIPLETA 10000X1 2Num 100x1\nNO SE PAGA EL PALE DOBLE';
 
     try {
         const supabase = window.supabaseClient || window.supabase || (typeof window.getSupabaseClient === 'function' ? window.getSupabaseClient() : null);
         if (supabase) {
-            const inqId = localStorage.getItem('inquilino_id');
+            const inqId = ticketData.inquilino_id || localStorage.getItem('inquilino_id');
             let queryConfig = supabase.from('configuracion_ticket').select('*');
             
             if (inqId && inqId !== 'null' && String(inqId).trim() !== '') {
@@ -130,12 +132,24 @@ export async function renderizarPlantillaTicket(ticketData) {
             if (cfgData) {
                 configTitulo = cfgData.titulo_empresa || configTitulo;
                 configIcono = cfgData.icono || configIcono;
+                configLogoBase64 = cfgData.logo_base64 || '';
+                configLogoUrl = cfgData.logo_url || '';
                 configTelefono = cfgData.telefono || configTelefono;
                 configPieRaw = cfgData.pie_pagina || configPieRaw;
             }
         }
     } catch (e) { 
         console.warn("Aviso: Cargando ticket por defecto", e); 
+    }
+
+    // Prioridad: logo_base64 > logo_url > icono (solo si NO es clase FontAwesome como "fa-clover")
+    let encabezadoLogoHTML = '';
+    if (configLogoBase64 && String(configLogoBase64).trim() !== '') {
+        encabezadoLogoHTML = `<img src="${configLogoBase64.trim()}" alt="${configTitulo}" style="max-width: 90px; max-height: 60px; object-fit: contain; display: block; margin: 0 auto 4px;" />`;
+    } else if (configLogoUrl && String(configLogoUrl).trim() !== '') {
+        encabezadoLogoHTML = `<img src="${configLogoUrl.trim()}" alt="${configTitulo}" style="max-width: 90px; max-height: 60px; object-fit: contain; display: block; margin: 0 auto 4px;" crossorigin="anonymous" />`;
+    } else if (configIcono && !String(configIcono).trim().startsWith('fa-')) {
+        encabezadoLogoHTML = `<div style="font-size: 22px; line-height: 1;">${configIcono}</div>`;
     }
 
     const configPieHTML = configPieRaw.split('\n').map(line => `<div>${line}</div>`).join('');
@@ -210,7 +224,7 @@ export async function renderizarPlantillaTicket(ticketData) {
     ticketElem.innerHTML = `
         <!-- ENCABEZADO CENTRAL -->
         <div style="text-align: center;">
-            <div style="font-size: 22px; line-height: 1;">${configIcono}</div>
+            ${encabezadoLogoHTML}
             <div style="font-size: 16px; font-weight: bold;">${configTitulo}</div>
             <div style="font-size: 11px; font-weight: bold; margin-top: 2px;">$$ DINERO SEGURO $$</div>
         </div>

@@ -1168,6 +1168,16 @@
                                 <textarea id="cfg-ticket-footer" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"></textarea>
                             </div>
 
+                            <!-- BLOQUE NUEVO: SUBIR LOGO EN BASE64 -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Logo del Ticket / Inquilino (Opcional):</label>
+                                <div class="flex items-center gap-3 bg-slate-900 border border-slate-700 rounded-xl p-2.5">
+                                    <img id="cfg-ticket-logo-preview" src="" alt="Vista previa" class="w-14 h-14 rounded-lg object-contain border border-slate-700 bg-slate-950 hidden">
+                                    <input type="file" id="cfg-ticket-logo" accept="image/png, image/jpeg, image/webp" onchange="window.procesarLogoTicket(event)" class="text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-700 file:text-white hover:file:bg-slate-600 cursor-pointer">
+                                </div>
+                                <span class="text-[10px] text-slate-500 block mt-1">Se guarda en Base64 (máximo 500 KB, PNG/JPG/WebP).</span>
+                            </div>
+
                             <div class="pt-2 flex justify-end">
                                 <button type="button" onclick="guardarConfiguracionTicket(event)" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-emerald-500/20">
                                     Guardar Personalización del Ticket

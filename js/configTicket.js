@@ -2,6 +2,30 @@
 // 🎟️ MÓDULO DE PERSONALIZACIÓN DE TICKET (ADMIN) MULTI-TENANT
 // ==========================================================================
 
+window.logoTicketBase64 = null;
+
+window.procesarLogoTicket = function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 500 * 1024) {
+        alert('El logo es muy pesado. Usa una imagen de menos de 500 KB.');
+        e.target.value = '';
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        window.logoTicketBase64 = event.target.result;
+        const preview = document.getElementById('cfg-ticket-logo-preview');
+        if (preview) {
+            preview.src = window.logoTicketBase64;
+            preview.classList.remove('hidden');
+        }
+    };
+    reader.readAsDataURL(file);
+};
+
 window.guardarConfiguracionTicket = async function(e) {
     if (e) e.preventDefault();
     
@@ -22,7 +46,15 @@ window.guardarConfiguracionTicket = async function(e) {
         const supabase = window.supabaseClient || window.supabase;
         if (!supabase) throw new Error("Supabase no está conectado.");
         
-        const payload = { titulo_empresa: titulo, icono: icono, telefono: telefono, pie_pagina: piePagina };
+        const payload = { 
+            titulo_empresa: titulo, 
+            icono: icono, 
+            telefono: telefono, 
+            pie_pagina: piePagina 
+        };
+        if (window.logoTicketBase64) {
+            payload.logo_base64 = window.logoTicketBase64;
+        }
         if (esInquilino) payload.inquilino_id = inquilinoId;
 
         let queryCheck = supabase.from('configuracion_ticket').select('id');
@@ -80,6 +112,18 @@ window.cargarConfiguracionTicket = async function() {
             if (document.getElementById('cfg-ticket-icon')) document.getElementById('cfg-ticket-icon').value = data.icono || 'fa-clover';
             if (document.getElementById('cfg-ticket-phone')) document.getElementById('cfg-ticket-phone').value = data.telefono || '';
             if (document.getElementById('cfg-ticket-footer')) document.getElementById('cfg-ticket-footer').value = data.pie_pagina || '';
+            
+            // Cargar vista previa del logo si ya existe en Supabase
+            const preview = document.getElementById('cfg-ticket-logo-preview');
+            if (data.logo_base64) {
+                window.logoTicketBase64 = data.logo_base64;
+                if (preview) {
+                    preview.src = data.logo_base64;
+                    preview.classList.remove('hidden');
+                }
+            } else if (preview) {
+                preview.classList.add('hidden');
+            }
         }
     } catch (err) {
         console.error("Error cargando ticket:", err);

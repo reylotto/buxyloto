@@ -35,6 +35,7 @@ window.guardarConfiguracionTicket = async function(e) {
     btnSubmit.disabled = true;
 
     const titulo = document.getElementById('cfg-ticket-title').value;
+    const encabezado = document.getElementById('cfg-ticket-header')?.value || '';
     const icono = document.getElementById('cfg-ticket-icon').value;
     const telefono = document.getElementById('cfg-ticket-phone').value;
     const piePagina = document.getElementById('cfg-ticket-footer').value;
@@ -48,6 +49,7 @@ window.guardarConfiguracionTicket = async function(e) {
         
         const payload = { 
             titulo_empresa: titulo, 
+            encabezado: encabezado,
             icono: icono, 
             telefono: telefono, 
             pie_pagina: piePagina 
@@ -71,11 +73,11 @@ window.guardarConfiguracionTicket = async function(e) {
             const { error } = await supabase.from('configuracion_ticket').update(payload).eq('id', existente.id);
             if (error) throw error;
         } else {
-            // 🔥 SOLUCIÓN AL ERROR "DUPLICATE KEY": Calcular el próximo ID manualmente
+            // Calcular el próximo ID manualmente
             const { data: maxIdData } = await supabase.from('configuracion_ticket').select('id').order('id', { ascending: false }).limit(1).maybeSingle();
             const nextId = (maxIdData && maxIdData.id) ? parseInt(maxIdData.id) + 1 : 1;
             
-            payload.id = nextId; // Asignamos el ID seguro
+            payload.id = nextId;
             
             const { error } = await supabase.from('configuracion_ticket').insert([payload]);
             if (error) throw error;
@@ -109,6 +111,7 @@ window.cargarConfiguracionTicket = async function() {
 
         if (data) {
             if (document.getElementById('cfg-ticket-title')) document.getElementById('cfg-ticket-title').value = data.titulo_empresa || '';
+            if (document.getElementById('cfg-ticket-header')) document.getElementById('cfg-ticket-header').value = data.encabezado || '';
             if (document.getElementById('cfg-ticket-icon')) document.getElementById('cfg-ticket-icon').value = data.icono || 'fa-clover';
             if (document.getElementById('cfg-ticket-phone')) document.getElementById('cfg-ticket-phone').value = data.telefono || '';
             if (document.getElementById('cfg-ticket-footer')) document.getElementById('cfg-ticket-footer').value = data.pie_pagina || '';

@@ -1,7 +1,7 @@
 // ==========================================================
 // MÓDULO DE GESTIÓN Y EXPORTACIÓN DE TICKETS (ticketManager.js)
 // Replicación exacta de Ticket POS Térmico (58mm / 80mm)
-// Soporte Completo para Múltiples Sorteos, Logo Base64 y Respaldo JSON
+// Soporte Completo para Múltiples Sorteos, Encabezado, Logo Base64 y Respaldo JSON
 // ==========================================================
 
 function cargarLibreria(url, globalVar) {
@@ -110,6 +110,7 @@ export async function renderizarPlantillaTicket(ticketData) {
 
     // 🌟 APLICAR PERSONALIZACIÓN DIRECTO DESDE SUPABASE POR INQUILINO
     let configTitulo = ticketData.titulo_empresa || 'BUXYLOTO POS';
+    let configEncabezado = '$$ DINERO SEGURO $$';
     let configIcono = '☘️';
     let configLogoBase64 = '';
     let configLogoUrl = '';
@@ -131,6 +132,7 @@ export async function renderizarPlantillaTicket(ticketData) {
             const { data: cfgData } = await queryConfig.maybeSingle();
             if (cfgData) {
                 configTitulo = cfgData.titulo_empresa || configTitulo;
+                configEncabezado = cfgData.encabezado || configEncabezado;
                 configIcono = cfgData.icono || configIcono;
                 configLogoBase64 = cfgData.logo_base64 || '';
                 configLogoUrl = cfgData.logo_url || '';
@@ -226,7 +228,7 @@ export async function renderizarPlantillaTicket(ticketData) {
         <div style="text-align: center;">
             ${encabezadoLogoHTML}
             <div style="font-size: 16px; font-weight: bold;">${configTitulo}</div>
-            <div style="font-size: 11px; font-weight: bold; margin-top: 2px;">$$ DINERO SEGURO $$</div>
+            <div style="font-size: 11px; font-weight: bold; margin-top: 2px;">${configEncabezado}</div>
         </div>
 
         <!-- METADATOS (BANCA, TICKET, FECHA) -->
